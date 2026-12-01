@@ -6,3 +6,6 @@
 - Botón «Ayúdame paso a paso» en toda práctica (funciona sin internet).
 - Respaldo: pestaña «Mi cuaderno» → «Guardar respaldo (archivo)» y «Restaurar desde archivo». Si se borran los datos del navegador, el progreso se recupera del archivo.
 - Respuestas con redondeo admiten tolerancia; fracciones aceptan denominadores hasta 40.
+
+## 30 nov 2026
+- Firma JanOceans · JAT – Jorge Andrés Toledo · Cuenca, Ecuador · Nov 2026 al final de la página.
