@@ -1,5 +1,5 @@
 """Usa el Traductor como una persona, en un Android simulado (también en modo avión), y guarda capturas."""
-import subprocess as sp, re, time, os, sys, json, unicodedata
+import subprocess as sp, re, time, os, sys, json, unicodedata, atexit
 import xml.etree.ElementTree as ET
 API = int(sys.argv[1]); P = 'ec.jat.traductor'; DESC = '/sdcard/Download/Traductor JAT'
 os.makedirs('capturas', exist_ok=True); R = open('capturas/resultado.txt', 'w'); mal = 0
@@ -21,6 +21,10 @@ def espera(f, seg=20, cada=1):
         time.sleep(cada)
     return None
 
+def guardar_diario():
+    open('capturas/logcat.txt', 'w').write(adb('logcat', '-d', '-s', 'TRADUCTOR', 'translate', 'TextToSpeech'))
+    c = adb('logcat', '-d', '-b', 'crash'); open('capturas/caidas.txt', 'w').write(c); print(c[-5000:])
+atexit.register(guardar_diario)
 U = None
 def pantalla():
     global U
@@ -43,6 +47,8 @@ def toca(t, cual=0, baja=3):
         sh('input swipe 500 1500 500 900 300'); time.sleep(.7)
     return ok(False, 'no encontré el botón: ' + t)
 def abrir(): sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3)
+def viva():
+    if not sh(f'pidof {P}').strip(): ok(False, 'LA APP SE CAYÓ'); sys.exit(1)
 def cerrar(): sh(f'am force-stop {P}')
 def red(wifi, datos, avion=False):
     sh(f'cmd connectivity airplane-mode {"enable" if avion else "disable"}'); time.sleep(1)
@@ -96,7 +102,7 @@ nota('ocupa guardado: ' + sh(f'du -sm /data/data/{P} | cut -f1').strip() + ' MB'
 # ---------- 3. MODO AVIÓN: todo lo de aquí abajo va sin internet
 red(False, False, True); cerrar(); adb('logcat', '-c'); abrir()
 ok(sh('settings get global airplane_mode_on').strip() == '1' and not hay_internet(), 'modo avión puesto, sin internet'); foto('06_modo_avion')
-ok(not halla('Lo guardado en tu celular') and halla('🎤 Hablar') and halla('🎤 Speak'), 'en modo avión abre directo en la conversación')
+ok(not halla('Lo guardado en tu celular') and halla('🎤 Hablar') and halla('🎤 Speak'), 'en modo avión abre directo en la conversación'); viva()
 r = escribe('¿Dónde está el baño?'); ok('bathroom' in r.lower() or 'restroom' in r.lower() or 'toilet' in r.lower(), f'escrito español → inglés: {r}')
 r = escribe('I need a doctor, please.', False); ok('medico' in llano(r) or 'doctor' in llano(r), f'escrito inglés → español: {r}'); foto('07_conversacion')
 ok(logs('voz ') and not logs('falla'), 'lee en voz alta sin internet: ' + ' | '.join(l.split('TRADUCTOR: ')[-1] for l in logs('voz ')))
@@ -160,5 +166,5 @@ adb('uninstall', P); red(True, False); hay = sp.run('curl -s https://api.github.
 adb('install', 'vieja.apk', t=300); abrir()
 if hay not in ('', '0'): ok(espera(lambda: halla('Hay una versión nueva'), 25), 'una versión vieja avisa sola que hay otra nueva'); foto('19_actualizar')
 else: nota('--  aviso de versión nueva: todavía no hay ninguna publicada para comparar')
-nota(f'\nAndroid API {API}: {"TODO BIEN" if not mal else str(mal) + " FALLAS"}'); open('capturas/logcat.txt', 'w').write(adb('logcat', '-d', '-s', 'TRADUCTOR', 'AndroidRuntime', 'translate'))
+nota(f'\nAndroid API {API}: {"TODO BIEN" if not mal else str(mal) + " FALLAS"}')
 sys.exit(1 if mal else 0)
