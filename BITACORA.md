@@ -12,7 +12,7 @@
 - [ ] Falta: probar en el Redmi. Falta: que alguien que hable cada idioma revise las frases (las revisó la IA dos veces, no una persona).
 
 **Límites medidos**
-- Cuánto entiende de personas reales: español 97 %, francés 91 %, portugués 90 %, japonés 86 %, alemán 85 %, italiano 83 %, inglés 82 %, ruso 81 %, coreano 77 %, chino 69 %. Son solo 4 frases por idioma, leídas y sin ruido.
+- Cuánto entiende de personas reales: español 97 %, francés 92 %, portugués 91 %, japonés 86 %, alemán 85 %, italiano 83 %, inglés 82 %, ruso 81 %, coreano 83 %, chino 69 %. Son solo 4 frases por idioma, leídas y sin ruido.
 - La cámara solo lee letras latinas: inglés, portugués, francés, italiano y alemán.
 - El coreano usa mucha memoria (unos 800 MB).
 - APK: de 11 a 18 MB.
