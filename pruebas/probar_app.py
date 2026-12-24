@@ -23,7 +23,10 @@ def espera(f, seg=20, cada=1):
 
 def guardar_diario():
     open('capturas/logcat.txt', 'w').write(adb('logcat', '-d', '-s', 'TRADUCTOR', 'translate', 'TextToSpeech'))
-    c = adb('logcat', '-d', '-b', 'crash'); open('capturas/caidas.txt', 'w').write(c); print(c[-5000:])
+    c = adb('logcat', '-d', '-b', 'crash'); open('capturas/caidas.txt', 'w').write(c)
+    for f in sh('ls /data/anr').split():
+        x = sh(f'cat /data/anr/{f}'); i = x.find('"main"', x.find(P))
+        if P in x[:3000]: open('capturas/trabada.txt', 'a').write(x[:1500] + '\n...\n' + x[i:i+5000] + '\n=====\n'); print(c[-5000:])
 atexit.register(guardar_diario)
 U = None
 def pantalla():
@@ -59,7 +62,10 @@ def escribe(texto, yo=True):
     """Escribe en un lado y devuelve la traducción que salió."""
     n = len(logs('traducido en'))
     if not toca('Escribir' if yo else 'Write', baja=0): return ''
-    U(className='android.widget.EditText').set_text(texto); time.sleep(.5)
+    
+    for _ in range(3):
+        U(className='android.widget.EditText').set_text(texto); time.sleep(.5)
+        if halla(texto): break
     b = halla('Traducir' if yo else 'Translate'); pulsa(b)
     x = espera(lambda: logs('traducido en')[n:], 25, .5)
     return x[-1].split('=> ')[-1].strip() if x else ''
@@ -171,14 +177,8 @@ if not halla('respaldo_traductor.json'):
     for t in ('Show roots', 'Downloads', 'Traductor JAT'):
         b = halla(t, -1); b and pulsa(b); time.sleep(2)
 foto('17_elegir_respaldo'); toca('respaldo_traductor.json', baja=1); time.sleep(2)
-def dedo():       # un dedo de verdad se queda un instante; el toque de prueba es demasiado corto para la lista de Android 11
-    b = halla('respaldo_traductor.json'); x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; sh(f'input swipe {x} {y} {x+2} {y+2} 90')
-def largo():
-    b = halla('respaldo_traductor.json'); x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; sh(f'input swipe {x} {y} {x} {y} 900'); time.sleep(1); foto('17b_largo'); b = halla('Select') or halla('Open'); b and pulsa(b)
-def teclas(): sh('input keyevent 61 61 61 61 61 61; input keyevent 66')
-for modo in (dedo, largo, teclas):
-    if halla('Respaldo recuperado') or not halla('respaldo_traductor.json'): break
-    print('elegir archivo:', modo.__name__, [(n.get('text'), n.get('content-desc'), n.get('bounds')) for n in pantalla() if 'respaldo' in str(n.attrib)]); modo(); time.sleep(3)
+if halla('respaldo_traductor.json'):       # en Android 11 hay que tocar el dibujo de la tarjeta, no el nombre
+    b = halla('respaldo_traductor.json'); sh(f'input tap {(b[0]+b[2])//2 - 60} {b[1] - 220}'); time.sleep(3)
 foto('18_recuperado'); ok(halla('Respaldo recuperado'), 'recupera la conversación después de reinstalar')
 
 # ---------- 5. aviso de versión nueva

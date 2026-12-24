@@ -5,11 +5,19 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import android.util.Log
 import java.util.Locale
+import java.util.concurrent.Executors
 
 /** Lee en voz alta con la voz del celular. Solo usa voces guardadas, nunca las que necesitan internet. */
 class Voz(ctx: Context, private val alCambiar: () -> Unit) {
-    private var lista = false
-    private val tts: TextToSpeech = TextToSpeech(ctx.applicationContext) { s -> lista = s == TextToSpeech.SUCCESS; alCambiar() }
+    @Volatile private var elegidas: Map<String, Voice> = emptyMap()
+    private val hilo = Executors.newSingleThreadExecutor()
+    private val tts: TextToSpeech = TextToSpeech(ctx.applicationContext) { s -> if (s == TextToSpeech.SUCCESS) revisar() }
+
+    /** Mira qué voces hay guardadas. Preguntarle al motor puede demorar, por eso va en un hilo aparte. */
+    fun revisar() {
+        if (hilo.isShutdown) return
+        hilo.execute { elegidas = IDIOMAS.mapNotNull { i -> guardada(i)?.let { i.codigo to it } }.toMap(); alCambiar() }
+    }
 
     private fun guardada(i: Idioma): Voice? = try {
         tts.voices.orEmpty()
@@ -17,11 +25,11 @@ class Voz(ctx: Context, private val alCambiar: () -> Unit) {
             .maxByOrNull { v -> (if (v.locale.pais() in i.paises) 1000 * (i.paises.size - i.paises.indexOf(v.locale.pais())) else 0) + v.quality }
     } catch (e: Exception) { Log.w(DIARIO, "voces: $e"); null }
 
-    fun hay(i: Idioma) = lista && guardada(i) != null
+    fun hay(i: Idioma) = i.codigo in elegidas
 
     /** false si no hay voz guardada para ese idioma. */
     fun decir(texto: String, i: Idioma, lento: Boolean): Boolean {
-        val v = (if (lista) guardada(i) else null) ?: return false
+        val v = elegidas[i.codigo] ?: return false
         tts.voice = v
         tts.setSpeechRate(if (lento) 0.7f else 0.95f)
         val r = tts.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "t")
@@ -30,7 +38,7 @@ class Voz(ctx: Context, private val alCambiar: () -> Unit) {
     }
 
     fun callar() { tts.stop() }
-    fun cerrar() { tts.shutdown() }
+    fun cerrar() { hilo.shutdownNow(); tts.shutdown() }
 
     // algunos motores usan códigos de tres letras (spa, USA)
     private fun Locale.idioma() = if (language == "spa") "es" else if (language == "eng") "en" else language

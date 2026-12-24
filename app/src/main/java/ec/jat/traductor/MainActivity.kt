@@ -322,7 +322,7 @@ class MainActivity : Activity() {
     // ---------- vida de la app
     @Deprecated("Volver")
     override fun onBackPressed() { if (encima != null) cerrar() else @Suppress("DEPRECATION") super.onBackPressed() }
-    override fun onStart() { super.onStart(); aLaVista = true }
+    override fun onStart() { super.onStart(); aLaVista = true; voz.revisar() }
     override fun onStop() { aLaVista = false; dejarDeOir(); voz.callar(); super.onStop() }
     override fun onTrimMemory(n: Int) { super.onTrimMemory(n); if (n >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) oido.soltarMemoria() }
     override fun onDestroy() { main.removeCallbacksAndMessages(null); oido.cerrar(); voz.cerrar(); super.onDestroy() }
