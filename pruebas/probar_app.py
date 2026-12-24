@@ -170,7 +170,10 @@ adb('install', 'prueba.apk', t=300); abrir(); sh('input keyevent 4'); time.sleep
 if not halla('respaldo_traductor.json'):
     for t in ('Show roots', 'Downloads', 'Traductor JAT'):
         b = halla(t, -1); b and pulsa(b); time.sleep(2)
-foto('17_elegir_respaldo'); toca('respaldo_traductor.json', baja=1); time.sleep(2); foto('18_recuperado'); ok(halla('Respaldo recuperado'), 'recupera la conversación después de reinstalar')
+foto('17_elegir_respaldo'); toca('respaldo_traductor.json', baja=1); time.sleep(2)
+if not halla('Respaldo recuperado'):       # en Android 11 hay que tocar la tarjeta, no el nombre
+    b = halla('respaldo_traductor'); b and pulsa([b[0], b[1] - 300, b[2], b[1] - 200]); time.sleep(2)
+foto('18_recuperado'); ok(halla('Respaldo recuperado'), 'recupera la conversación después de reinstalar')
 
 # ---------- 5. aviso de versión nueva
 adb('uninstall', P); red(True, False); hay = sp.run('curl -s https://api.github.com/repos/Jtbarzallo/Traductor-/releases | grep -c \'"tag_name": "traductor-v\'', shell=True, capture_output=True, text=True).stdout.strip()
