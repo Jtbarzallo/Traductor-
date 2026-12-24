@@ -3,7 +3,6 @@ package ec.jat.traductor
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
-import android.app.Dialog
 import android.content.ComponentCallbacks2
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -207,22 +206,21 @@ class MainActivity : Activity() {
 
     // ---------- la traducción en toda la pantalla, para mostrarla o leerla de lejos
     private fun enGrande(f: Frase, l: Lado) {
-        val dialogo = Dialog(this, android.R.style.Theme_DeviceDefault_NoActionBar_Fullscreen)
+        cerrar(); dejarDeOir()
         val grande = v.texto(f.traducido, 60f, v.tinta, true).apply {
             gravity = Gravity.CENTER; setAutoSizeTextTypeUniformWithConfiguration(24, 72, 2, TypedValue.COMPLEX_UNIT_DIP)
             rotation = if (!l.yo && datos.ajustes.girar) 180f else 0f
         }
         val ingles = !l.yo
-        dialogo.setContentView(v.columna().apply {
-            setBackgroundColor(v.panel); setPadding(v.d(16), v.d(16), v.d(16), v.d(16))
+        encima = v.columna().apply {
+            setBackgroundColor(v.panel); isClickable = true; setPadding(v.d(16), v.d(16), v.d(16), v.d(16))
             addView(grande, v.medidas(LLENO, 0, 1f))
             addView(v.fila().apply {
                 addView(v.boton(if (ingles) "🔊 Repeat" else "🔊 Repetir", 22f, l.color) { leer(f.traducido, l) }, v.medidas(0, v.d(76), 1f))
                 addView(v.boton("🔃", 28f, v.gris, v.tinta) { grande.rotation = if (grande.rotation == 0f) 180f else 0f }.apply { contentDescription = "Girar la letra" }, v.medidas(v.d(76), v.d(76)).apply { leftMargin = v.d(8); rightMargin = v.d(8) })
-                addView(v.boton(if (ingles) "✖ Close" else "✖ Cerrar", 22f, v.gris, v.tinta) { dialogo.dismiss() }, v.medidas(0, v.d(76), 1f))
+                addView(v.boton(if (ingles) "✖ Close" else "✖ Cerrar", 22f, v.gris, v.tinta) { cerrar() }, v.medidas(0, v.d(76), 1f))
             })
-        })
-        dialogo.show()
+        }.also { raiz.addView(it) }
     }
 
     // ---------- pantallas encima de la conversación
