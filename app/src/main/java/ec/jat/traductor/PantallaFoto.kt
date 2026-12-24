@@ -115,7 +115,7 @@ class PantallaFoto(private val a: MainActivity) {
             val pedazos = ordenar(t.result).flatMap { Texto.pedazos(it.lines.map { l -> l.text }) }.take(MAXIMO)
             Log.i(DIARIO, "cámara: ${pedazos.size} pedazos en ${System.currentTimeMillis() - inicio} ms")
             if (pedazos.isEmpty()) return@addOnCompleteListener abrir("No encontré letras. Acércate más y busca buena luz.")
-            Tasks.whenAllSuccess<String>(pedazos.map { a.traduccion(it, de, ES) }).addOnCompleteListener { r ->
+            Tasks.whenAllSuccess<String>(pedazos.map { if (Texto.hayQueTraducir(it)) a.traduccion(it, de, ES) else Tasks.forResult(it) }).addOnCompleteListener { r ->
                 if (!sigue()) return@addOnCompleteListener
                 if (r.isSuccessful) mostrar(pedazos.zip(r.result)) else { Log.w(DIARIO, "traducir foto", r.exception); abrir("Leí la foto, pero no pude traducirla.") }
             }
@@ -132,7 +132,7 @@ class PantallaFoto(private val a: MainActivity) {
             grande("🔊 Leer todo en voz alta", VERDE, BLANCO) { leer(textos.map { it.second }, ES) }
             for ((original, traducido) in textos) addView(v.columna().apply {
                 background = v.caja(v.panel, 14); setPadding(v.d(14), v.d(10), v.d(14), v.d(10)); contentDescription = traducido
-                addView(v.texto(traducido, letra(), v.tinta, true)); addView(v.texto(original, 16f, v.suave))
+                addView(v.texto(traducido, letra(), v.tinta, true)); if (original != traducido) addView(v.texto(original, 16f, v.suave))
                 setOnClickListener { leer(listOf(traducido), ES) }
             }, v.medidas(LLENO, JUSTO).apply { topMargin = v.d(10) })
             addView(v.texto("Traducido por Google. Confirma lo importante, como alergias y precios.", 16f, v.suave).apply { setPadding(0, v.d(12), 0, 0); textAlignment = View.TEXT_ALIGNMENT_CENTER })

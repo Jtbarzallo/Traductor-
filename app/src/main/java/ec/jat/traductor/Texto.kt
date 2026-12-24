@@ -37,7 +37,7 @@ object Texto {
      * una lista de platos o un cartel va renglón por renglón. TODO EN MAYÚSCULAS se traduce mal: pasa a minúsculas.
      */
     fun pedazos(renglones: List<String>): List<String> {
-        val r = renglones.map { it.trim() }.filter { x -> x.count { it.isLetter() } >= 2 }
+        val r = renglones.map { it.trim() }.filter { x -> x.count { it.isLetter() } >= 2 || PRECIO.matches(x) }
         if (r.isEmpty()) return emptyList()
         val palabras = r.sumOf { it.split(' ').size }.toDouble() / r.size
         val parrafo = r.size > 1 && palabras >= PARRAFO
@@ -47,5 +47,9 @@ object Texto {
     private fun sinGritar(t: String) =
         if (t.count { it.isLetter() } > 3 && t == t.uppercase()) t.lowercase().replaceFirstChar { it.uppercase() } else t
 
+    /** Un número suelto no hace falta traducirlo. */
+    fun hayQueTraducir(t: String) = t.any { it.isLetter() }
+
     private const val PARRAFO = 4.5
+    private val PRECIO = Regex("[$€£¥]\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?[$€£¥]|\\d+[.,]\\d{2}")
 }
