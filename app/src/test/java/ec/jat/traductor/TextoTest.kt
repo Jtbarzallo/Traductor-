@@ -21,5 +21,6 @@ class TextoTest {
     @Test fun `un parrafo se junta y une la palabra cortada`() = assertEquals(listOf("Please do not leave your lug- gage here at any time today".replace("- ", "")), Texto.pedazos(listOf("Please do not leave your lug-", "gage here at any time today")))
     @Test fun `un cartel en mayusculas pasa a minusculas`() = assertEquals(listOf("Wet floor"), Texto.pedazos(listOf("WET FLOOR")))
     @Test fun `sin letras no hay nada`() = assertEquals(emptyList<String>(), Texto.pedazos(listOf("12", "--")))
+    @Test fun `que con tilde tambien pregunta`() = assertEquals("¿Qué hora es?", es("qué hora es"))
     @Test fun `quita espacios de sobra`() = assertEquals("Buenos días.", es("  buenos   días "))
 }

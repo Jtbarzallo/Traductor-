@@ -2,13 +2,14 @@ package ec.jat.traductor
 
 /** Arreglos al texto antes de traducir: con mayúscula y signos se traduce mejor. */
 object Texto {
+    // (?!\p{L}) = ahí termina la palabra; \b falla con letras con tilde, como "où"
     private val PREGUNTAS = mapOf(
-        "es" to Regex("^(qué|quién|quiénes|cómo|dónde|cuándo|cuánto|cuánta|cuántos|cuántas|cuál|cuáles|por qué|a qué|a dónde|de dónde|en qué|con quién)\\b.*"),
-        "en" to Regex("^((what|who|where|when|why|how|which|whose)\\b.*|(do|does|did|is|are|was|were|can|could|would|will|may|should|have|has) (i|you|he|she|it|we|they|there|this|that|the|my|your)\\b.*)"),
-        "pt" to Regex("^(quem|onde|quando|quanto|quanta|quantos|quantas|qual|quais|por que|a que horas)\\b.*"),
-        "fr" to Regex("^(qui|où|quand|combien|comment|pourquoi|quel|quelle|quels|quelles|à quelle|est-ce)\\b.*"),
-        "it" to Regex("^(chi|dove|dov'è|quando|quanto|quanta|quanti|quante|perché|quale|quali|qual|com'è|a che ora)\\b.*"),
-        "de" to Regex("^(wer|was|wo|wann|warum|wie|welche|welcher|welches|wohin|woher)\\b.*"),
+        "es" to Regex("^(qué|quién|quiénes|cómo|dónde|cuándo|cuánto|cuánta|cuántos|cuántas|cuál|cuáles|por qué|a qué|a dónde|de dónde|en qué|con quién)(?!\\p{L}).*"),
+        "en" to Regex("^((what|who|where|when|why|how|which|whose)(?!\\p{L}).*|(do|does|did|is|are|was|were|can|could|would|will|may|should|have|has) (i|you|he|she|it|we|they|there|this|that|the|my|your)(?!\\p{L}).*)"),
+        "pt" to Regex("^(quem|onde|quando|quanto|quanta|quantos|quantas|qual|quais|por que|a que horas)(?!\\p{L}).*"),
+        "fr" to Regex("^(qui|où|quand|combien|comment|pourquoi|quel|quelle|quels|quelles|à quelle|est-ce)(?!\\p{L}).*"),
+        "it" to Regex("^(chi|dove|dov'è|quando|quanto|quanta|quanti|quante|perché|quale|quali|qual|com'è|a che ora)(?!\\p{L}).*"),
+        "de" to Regex("^(wer|was|wo|wann|warum|wie|welche|welcher|welches|wohin|woher)(?!\\p{L}).*"),
         "ru" to Regex("^(кто|что|где|когда|почему|как|сколько|какой|какая|какие|куда)( .*|$)"),
         "zh" to Regex(".*(吗|呢|什么|哪里|哪儿|多少|几点|怎么).*"),
         "ja" to Regex(".*(ですか|ますか|でしょうか)$"),
