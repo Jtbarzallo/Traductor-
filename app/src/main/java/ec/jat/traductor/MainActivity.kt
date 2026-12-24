@@ -68,7 +68,7 @@ class MainActivity : Activity() {
     private lateinit var mio: Lado
     private lateinit var invitado: Lado
     private lateinit var raiz: FrameLayout
-    private var encima: View? = null                 // pantalla abierta sobre la conversación
+    var encima: View? = null; private set                 // pantalla abierta sobre la conversación
     private var oyendo: Lado? = null
     private var quiereHablar: Lado? = null           // a quién escuchar cuando den el permiso
     private var aLaVista = false
@@ -79,7 +79,8 @@ class MainActivity : Activity() {
         requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         v = Vistas(this); datos = Datos.de(this); oido = Oido(applicationContext)
-        otroIdioma = invitado(datos.ajustes.invitado); foto.pendiente = b?.getString("foto")?.let(Uri::parse)
+        otroIdioma = invitado(datos.ajustes.invitado)
+        if (b == null) foto.borrarPendiente()
         voz = Voz(this, listOf(ES, otroIdioma)) { runOnUiThread { pintarModelos?.invoke() } }
         mio = Lado(true, ES, VERDE); invitado = Lado(false, otroIdioma, ROJO)
         val barra = v.fila().apply {
@@ -285,9 +286,9 @@ class MainActivity : Activity() {
         if (q == PantallaFoto.TOMAR || q == PantallaFoto.ELEGIR) return foto.volvio(q, r == RESULT_OK, i?.data)
         val u = i?.data; if (q != RESPALDO || r != RESULT_OK || u == null) return
         val n = datos.recuperar(u)
-        AlertDialog.Builder(this).setTitle(if (n == null) "Ese archivo no es un respaldo del Traductor" else "✅ Respaldo recuperado: $n frases").setPositiveButton("OK", null).show()
+        AlertDialog.Builder(this).setTitle(if (n == null) "Ese archivo no es un respaldo del Traductor" else "✅ Respaldo recuperado: $n frases").setPositiveButton("OK", null)
+            .setOnDismissListener { if (n != null && !isDestroyed && datos.ajustes.invitado != otroIdioma.codigo) recreate() }.show()
         if (n != null) { pintar(); cerrar() }
-        if (n != null && datos.ajustes.invitado != otroIdioma.codigo) recreate()
     }
 
     // ---------- lo guardado en el celular (la primera vez se baja aquí)
@@ -344,7 +345,6 @@ class MainActivity : Activity() {
     // ---------- vida de la app
     @Deprecated("Volver")
     override fun onBackPressed() { if (encima != null) cerrar() else @Suppress("DEPRECATION") super.onBackPressed() }
-    override fun onSaveInstanceState(b: Bundle) { super.onSaveInstanceState(b); foto.pendiente?.let { b.putString("foto", it.toString()) } }
     override fun onStart() { super.onStart(); aLaVista = true; voz.revisar() }
     override fun onStop() { aLaVista = false; dejarDeOir(); voz.callar(); super.onStop() }
     override fun onTrimMemory(n: Int) { super.onTrimMemory(n); if (n >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) oido.soltarMemoria() }

@@ -3,6 +3,7 @@ package ec.jat.traductor
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
@@ -25,8 +26,12 @@ import java.io.File
 
 /** Lee carteles y menús con la cámara, dentro del celular, y los dice en español. */
 class PantallaFoto(private val a: MainActivity) {
-    /** Dónde deja la foto la cámara. Se guarda aparte porque el celular puede cerrar la app mientras se toma la foto. */
-    var pendiente: Uri? = null
+    /** Dónde deja la foto la cámara. Va en un archivo porque el celular puede cerrar la app mientras se toma la foto. */
+    private val nota by lazy { a.getSharedPreferences("foto", Context.MODE_PRIVATE) }
+    private var pendiente: Uri?
+        get() = nota.getString("uri", null)?.let(Uri::parse)
+        set(u) = nota.edit().putString("uri", u?.toString()).apply()
+    private var espera: View? = null           // la pantalla "Leyendo…"; si la persona la cierra, el resultado ya no interrumpe
 
     fun abrir(aviso: String? = null): Unit = a.abrir("📷 Leer carteles y menús") {
         val v = a.v; val i = a.otroIdioma
@@ -65,7 +70,7 @@ class PantallaFoto(private val a: MainActivity) {
     }
 
     private fun elegir() {
-        try { @Suppress("DEPRECATION") a.startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), ELEGIR) }
+        try { @Suppress("DEPRECATION") a.startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_LOCAL_ONLY, true), ELEGIR) }
         catch (e: ActivityNotFoundException) { Toast.makeText(a, "No pude abrir tus fotos", Toast.LENGTH_LONG).show() }
     }
 
@@ -77,12 +82,13 @@ class PantallaFoto(private val a: MainActivity) {
             val foto = try { cargar(u) } catch (e: Exception) { Log.w(DIARIO, "foto", e); null }
             a.runOnUiThread {
                 if (pedido == TOMAR) borrarPendiente()              // la foto era solo para leerla: no llena la galería
-                if (!a.isDestroyed) if (foto == null) abrir("No pude abrir esa foto. Prueba con otra.") else leer(foto)
+                if (sigue()) if (foto == null) abrir("No pude abrir esa foto. Prueba con otra.") else leer(foto)
             }
         }.start()
     }
 
-    private fun borrarPendiente() {
+    /** También se llama al abrir la app, por si quedó una foto a medias. */
+    fun borrarPendiente() {
         pendiente?.let { try { a.contentResolver.delete(it, null, null) } catch (e: Exception) { Log.w(DIARIO, "borrar foto: $e") } }
         pendiente = null
     }
@@ -97,19 +103,20 @@ class PantallaFoto(private val a: MainActivity) {
         }
     }
 
-    private fun esperar(): Unit = a.abrir("📷 Leyendo…") { addView(a.v.texto("Un momento.", 24f, a.v.suave)) }
+    private fun esperar() { a.abrir("📷 Leyendo…") { addView(a.v.texto("Un momento.", 24f, a.v.suave)) }; espera = a.encima }
+    private fun sigue() = !a.isDestroyed && a.encima === espera
 
     private fun leer(foto: Bitmap) {
         val lector = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS); val inicio = System.currentTimeMillis(); val de = a.otroIdioma
         Traduccion.enFila { lector.process(InputImage.fromBitmap(foto, 0)) }.addOnCompleteListener { t ->
             lector.close()
-            if (a.isDestroyed) return@addOnCompleteListener
+            if (!sigue()) return@addOnCompleteListener
             if (!t.isSuccessful) { Log.w(DIARIO, "leer foto", t.exception); return@addOnCompleteListener abrir("No pude leer la foto. Prueba otra vez.") }
             val pedazos = ordenar(t.result).flatMap { Texto.pedazos(it.lines.map { l -> l.text }) }.take(MAXIMO)
             Log.i(DIARIO, "cámara: ${pedazos.size} pedazos en ${System.currentTimeMillis() - inicio} ms")
             if (pedazos.isEmpty()) return@addOnCompleteListener abrir("No encontré letras. Acércate más y busca buena luz.")
             Tasks.whenAllSuccess<String>(pedazos.map { a.traduccion(it, de, ES) }).addOnCompleteListener { r ->
-                if (a.isDestroyed) return@addOnCompleteListener
+                if (!sigue()) return@addOnCompleteListener
                 if (r.isSuccessful) mostrar(pedazos.zip(r.result)) else { Log.w(DIARIO, "traducir foto", r.exception); abrir("Leí la foto, pero no pude traducirla.") }
             }
         }

@@ -51,7 +51,7 @@ class Datos private constructor(private val ctx: Context) {
         val nuevas = (0 until l.length()).map { l.getJSONObject(it) }
             .map { Frase(it.getBoolean("yo"), it.getString("dicho"), it.getString("traducido"), it.getLong("hora"), it.optString("idioma", "en")) }
         val d = Ajustes()
-        ajustes = Ajustes(o.optBoolean("voz", d.voz), o.optBoolean("lento", d.lento), o.optBoolean("girar", d.girar), o.optInt("letra", d.letra).coerceIn(0, 2), o.optString("invitado", d.invitado))
+        ajustes = Ajustes(o.optBoolean("voz", d.voz), o.optBoolean("lento", d.lento), o.optBoolean("girar", d.girar), o.optInt("letra", d.letra).coerceIn(0, 2), o.optString("invitado", ajustes.invitado))
         frases = nuevas
     }
 
