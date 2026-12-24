@@ -1,0 +1,93 @@
+OK  la primera vez enseña qué falta y cuánto pesa
+OK  solo con datos móviles (internet por datos: True) no baja nada y pide WiFi
+OK  no quedó nada bajado con datos móviles
+OK  un archivo dañado se rechaza y lo dice
+OK  baja todo por WiFi (11 s)
+OK  una descarga cortada sigue desde donde quedó
+OK  encuentra la voz en inglés que ya trae el celular
+ocupa guardado: 169 MB
+OK  modo avión puesto, sin internet
+OK  en modo avión abre directo en la conversación
+OK  escrito español → inglés: Where is the bathroom?
+OK  escrito inglés → español: Necesito un médico, por favor.
+OK  lee en voz alta sin internet: voz en-us-x-tpf-local: lee
+OK  pide permiso del micrófono
+OK  si dice que no, avisa y deja escribir
+OK  con permiso abre el micrófono de verdad y escucha
+OK  si nadie habla, lo dice y se apaga solo
+OK  solo escucha un lado a la vez
+OK  voz es (2 s): «Buenos días, necesito una habitación para dos personas» → oyó «buenos días necesito una habitación para dos personas» → «Good morning I need a room for two people.»
+OK  voz en (2 s): «How much does the ticket to the airport cost» → oyó «how much does the ticket to the airport cost» → «¿Cuánto cuesta el boleto al aeropuerto?»
+OK  voz es (2 s): «dónde queda el hospital más cercano» → oyó «dónde queda el hospital más cercano» → «Where is the nearest hospital?»
+OK  voz en (2 s): «the bus leaves tomorrow at seven in the morning» → oyó «the bus leaves tomorrow at seven in the morning» → «El autobús sale mañana a las siete de la mañana.»
+OK  voz es (2 s): «mi hermano está enfermo y necesita un médico» → oyó «mi hermano está enfermo y necesita un médico» → «My brother is sick and needs a doctor.»
+      dura 5.520000 s; paró a los 6600 ms; última palabra 4500, último sonido 4200
+   persona real, 94%: «En cuatro años, es el quinto CEP de Martelly.» → oyó «en cuatro años es el quinto sep de martelli» → «In four years it is the fifth Sep of Martelli.»
+      dura 7.080000 s; paró a los 8500 ms; última palabra 6400, último sonido 6300
+   persona real, 98%: «El cristianismo ortodoxo es la religión mayoritaria en Moldavia.» → oyó «el cristianismo ortodoxo en la religión mayoritaria en moldavia» → «Orthodox Christianity in the majority religion in Moldova.»
+      dura 7.140000 s; paró a los 9700 ms; última palabra 7600, último sonido 6200
+   persona real, 96%: «Tampoco estaba facultado para anular leyes fiscales o aranceles entre estados.» → oyó «tampoco estaba facultado para lunar leyes fiscales o aranceles entre estados» → «Nor was it empowered to lunch fiscal laws or tariffs between states.»
+      dura 8.400000 s; paró a los 9300 ms; última palabra 7200, último sonido 6800
+   persona real, 100%: «Milenios atrás, un hombre llamado Aristarco comentó que el Sistema Solar giraba en torno al Sol.» → oyó «milenios atrás un hombre llamado aristarco comentó que el sistema solar giraba en torno al sol» → «Millennia Back A man named Aristarco commented that the Solar System revolved around the sun.»
+OK  entiende a personas reales en es: parecido 97% en 4 frases
+      dura 3.840000 s; paró a los 5400 ms; última palabra 3300, último sonido 3000
+   persona real, 76%: «It's worth half an hour to stroll about the intriguing village.» → oyó «this was half an hour just stroller power intriguing village» → «Esto fue media hora, solo cochecito, el pueblo intrigante de Power.»
+      dura 4.140000 s; paró a los 6900 ms; última palabra 4800, último sonido 3200
+   persona real, 61%: «Then, Lakkha Singh took the lead in singing the bhajans.» → oyó «then locker seem to believe and singing the bar shows» → «Luego, el casillero parece creer y cantar el bar.»
+      dura 4.440000 s; paró a los 7100 ms; última palabra 5000, último sonido 3500
+   persona real, 81%: «The East African Islands are in the Indian Ocean off the eastern coast of Africa.» → oyó «second or in the indian ocean off the eastern coast of africa» → «Segundo o en el Océano Índico de la costa este de África.»
+      dura 4.920000 s; paró a los 5900 ms; última palabra 3800, último sonido 3500
+   persona real, 97%: «The major religion in Moldova is Orthodox Christian.» → oyó «the major religion and moldova is orthodox christian» → «La religión principal y Moldavia es cristiana ortodoxa.»
+OK  entiende a personas reales en en: parecido 79% en 4 frases
+OK     Soy alérgico al maní. → I'm allergic to peanuts.
+OK     ¿Me puede ayudar? Estoy perdido. → Can you help me? I'm lost.
+OK     La cuenta, por favor. → The bill, please.
+OK     ¿A qué hora sale el próximo bus a Quito? → What time is the next bus to Quito leave?
+OK     Perdí mi pasaporte. → I lost my passport.
+OK     Me duele mucho la cabeza desde ayer. → My head hurts a lot since yesterday.
+OK     Turn left at the corner and walk two blocks. → Gire a la izquierda en la esquina y camine dos bloques.
+OK     Do you accept credit cards? → ¿Aceptas tarjetas de crédito?
+OK     It costs twenty dollars. → Cuesta veinte dólares.
+OK     Nice to meet you! → Encantado de conocerte!
+OK     Please wait here, I will be back in ten minutes. → Por favor, espere aquí, volveré en diez minutos.
+OK  una frase conocida usa la traducción revisada
+OK  frase segura: sale gigante y la lee
+OK  al cerrar vuelve a la lista
+   Today specials => Hoy especiales
+   Grilled chicken with rice => Pollo a la parrilla con arroz.
+   $ 12.50 => $ 12.50
+   Vegetable soup => Sopa de verduras
+   Fried fish with potatoes => Pescado frito con patatas
+   Chocolate cake => Pastel de chocolate
+   Please tell your waiter if you have any food allergies before you order your meal. We accept cash only. => Dígale a su camarero si tiene alguna alergia a los alimentos antes de ordenar su comida. Aceptamos solo efectivo.
+OK  lee un menú torcido y lo dice en español, en modo avión
+OK  lee una foto elegida de la galería
+OK  toma una foto con la cámara, vuelve y contesta
+OK  la foto tomada no queda llenando la galería
+tiempo: modelo es abierto en 1301 ms
+tiempo: modelo en abierto en 649 ms
+tiempo: traducido en 532 ms: ¿Dónde está el baño? => Where is the bathroom?
+tiempo: traducido en 508 ms: I need a doctor, please. => Necesito un médico, por favor.
+tiempo: traducido en 107 ms: Buenos días necesito una habitación para dos personas. => G
+OK  memoria con los dos idiomas abiertos: 377 MB
+OK  la traducción se puede tocar
+OK  al tocarla sale en toda la pantalla
+OK  ajustes: cambian
+OK  sin internet, buscar actualización avisa y no se cae
+OK  firma JanOceans
+OK  modo oscuro y letra del celular agrandada
+OK  con datos móviles prendidos no gastó nada: 0 bytes en un minuto de uso
+OK  respaldo en Descargas: 29 frases y ajustes
+OK  al cerrar y abrir sigue la conversación
+OK  con los datos dañados abre igual
+OK  y no pisa el respaldo sano
+golpes al azar: 4200 toques
+OK  no se cayó ninguna vez 
+OK  no se trabó ninguna vez 
+OK  el respaldo sobrevive a desinstalar
+OK  las frases seguras sirven aunque no se haya bajado nada
+OK  recupera la conversación después de reinstalar
+WiFi con internet: True
+OK  una versión vieja avisa sola que hay otra nueva
+
+Android API 33: TODO BIEN

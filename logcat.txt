@@ -1,0 +1,226 @@
+--------- beginning of main
+12-24 21:00:31.060  8505  8505 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:00:31.118  8505  8563 W TextToSpeech: getVoices failed: not bound to TTS engine
+12-24 21:00:31.119  8505  8522 I TextToSpeech: Connected to TTS engine
+12-24 21:00:31.125  8505  8564 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:00:33.479  8505  8589 I TRADUCTOR: modelo es abierto en 1301 ms
+12-24 21:00:34.128  8505  8589 I TRADUCTOR: modelo en abierto en 649 ms
+12-24 21:00:39.365  8505  8505 I TRADUCTOR: traducido en 532 ms: ¿Dónde está el baño? => Where is the bathroom?
+12-24 21:00:39.378  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:00:43.145  8505  8505 I TRADUCTOR: traducido en 508 ms: I need a doctor, please. => Necesito un médico, por favor.
+12-24 21:00:56.653  8505  8589 I TRADUCTOR: paró a los 8100 ms; última palabra 0, último sonido 0
+12-24 21:00:56.684  8505  8589 I TRADUCTOR: oído es: 
+12-24 21:00:59.127  8505  8589 I TRADUCTOR: paró a los 2000 ms; última palabra 0, último sonido 0
+12-24 21:00:59.179  8505  8589 I TRADUCTOR: oído es: 
+12-24 21:01:01.266  8505  8589 I TRADUCTOR: paró a los 2000 ms; última palabra 0, último sonido 0
+12-24 21:01:01.381  8505  8589 I TRADUCTOR: oído en: 
+12-24 21:01:04.369  8505  8589 I TRADUCTOR: paró a los 6400 ms; última palabra 4000, último sonido 4300
+12-24 21:01:04.398  8505  8589 I TRADUCTOR: oído es: buenos días necesito una habitación para dos personas
+12-24 21:01:04.506  8505  8505 I TRADUCTOR: traducido en 107 ms: Buenos días necesito una habitación para dos personas. => Good morning I need a room for two people.
+12-24 21:01:04.512  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:06.443  8505  8589 I TRADUCTOR: paró a los 5400 ms; última palabra 3300, último sonido 2800
+12-24 21:01:06.475  8505  8589 I TRADUCTOR: oído en: how much does the ticket to the airport cost
+12-24 21:01:06.566  8505  8505 I TRADUCTOR: traducido en 91 ms: How much does the ticket to the airport cost? => ¿Cuánto cuesta el boleto al aeropuerto?
+12-24 21:01:08.008  8505  8589 I TRADUCTOR: paró a los 4900 ms; última palabra 2600, último sonido 2800
+12-24 21:01:08.033  8505  8589 I TRADUCTOR: oído es: dónde queda el hospital más cercano
+12-24 21:01:08.125  8505  8505 I TRADUCTOR: traducido en 91 ms: ¿Dónde queda el hospital más cercano? => Where is the nearest hospital?
+12-24 21:01:08.146  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:10.162  8505  8589 I TRADUCTOR: paró a los 5200 ms; última palabra 3100, último sonido 2900
+12-24 21:01:10.176  8505  8589 I TRADUCTOR: oído en: the bus leaves tomorrow at seven in the morning
+12-24 21:01:10.268  8505  8505 I TRADUCTOR: traducido en 91 ms: The bus leaves tomorrow at seven in the morning. => El autobús sale mañana a las siete de la mañana.
+12-24 21:01:11.791  8505  8589 I TRADUCTOR: paró a los 5700 ms; última palabra 3600, último sonido 3200
+12-24 21:01:11.816  8505  8589 I TRADUCTOR: oído es: mi hermano está enfermo y necesita un médico
+12-24 21:01:11.882  8505  8505 I TRADUCTOR: traducido en 65 ms: Mi hermano está enfermo y necesita un médico. => My brother is sick and needs a doctor.
+12-24 21:01:11.886  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:14.812  8505  8589 I TRADUCTOR: paró a los 6600 ms; última palabra 4500, último sonido 4200
+12-24 21:01:14.841  8505  8589 I TRADUCTOR: oído es: en cuatro años es el quinto sep de martelli
+12-24 21:01:14.955  8505  8505 I TRADUCTOR: traducido en 113 ms: En cuatro años es el quinto sep de martelli. => In four years it is the fifth Sep of Martelli.
+12-24 21:01:14.964  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:16.800  8505  8589 I TRADUCTOR: paró a los 8500 ms; última palabra 6400, último sonido 6300
+12-24 21:01:16.826  8505  8589 I TRADUCTOR: oído es: el cristianismo ortodoxo en la religión mayoritaria en moldavia
+12-24 21:01:16.946  8505  8505 I TRADUCTOR: traducido en 120 ms: El cristianismo ortodoxo en la religión mayoritaria en moldavia. => Orthodox Christianity in the majority religion in Moldova.
+12-24 21:01:16.959  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:18.954  8505  8589 I TRADUCTOR: paró a los 9700 ms; última palabra 7600, último sonido 6200
+12-24 21:01:18.976  8505  8589 I TRADUCTOR: oído es: tampoco estaba facultado para lunar leyes fiscales o aranceles entre estados
+12-24 21:01:19.091  8505  8505 I TRADUCTOR: traducido en 114 ms: Tampoco estaba facultado para lunar leyes fiscales o aranceles entre estados. => Nor was it empowered to lunch fiscal laws or tariffs between states.
+12-24 21:01:19.106  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:21.320  8505  8589 I TRADUCTOR: paró a los 9300 ms; última palabra 7200, último sonido 6800
+12-24 21:01:21.340  8505  8589 I TRADUCTOR: oído es: milenios atrás un hombre llamado aristarco comentó que el sistema solar giraba en torno al sol
+12-24 21:01:21.471  8505  8505 I TRADUCTOR: traducido en 130 ms: Milenios atrás un hombre llamado aristarco comentó que el sistema solar giraba en torno al sol. => Millennia Back A man named Aristarco commented that the Solar System revolved around the sun.
+12-24 21:01:21.480  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:24.326  8505  8589 I TRADUCTOR: paró a los 5400 ms; última palabra 3300, último sonido 3000
+12-24 21:01:24.361  8505  8589 I TRADUCTOR: oído en: this was half an hour just stroller power intriguing village
+12-24 21:01:24.493  8505  8505 I TRADUCTOR: traducido en 131 ms: This was half an hour just stroller power intriguing village. => Esto fue media hora, solo cochecito, el pueblo intrigante de Power.
+12-24 21:01:27.534  8505  8589 I TRADUCTOR: paró a los 6900 ms; última palabra 4800, último sonido 3200
+12-24 21:01:27.564  8505  8589 I TRADUCTOR: oído en: then locker seem to believe and singing the bar shows
+12-24 21:01:27.685  8505  8505 I TRADUCTOR: traducido en 121 ms: Then locker seem to believe and singing the bar shows. => Luego, el casillero parece creer y cantar el bar.
+12-24 21:01:30.321  8505  8589 I TRADUCTOR: paró a los 7100 ms; última palabra 5000, último sonido 3500
+12-24 21:01:30.360  8505  8589 I TRADUCTOR: oído en: second or in the indian ocean off the eastern coast of africa
+12-24 21:01:30.488  8505  8505 I TRADUCTOR: traducido en 127 ms: Second or in the indian ocean off the eastern coast of africa. => Segundo o en el Océano Índico de la costa este de África.
+12-24 21:01:33.198  8505  8589 I TRADUCTOR: paró a los 5900 ms; última palabra 3800, último sonido 3500
+12-24 21:01:33.226  8505  8589 I TRADUCTOR: oído en: the major religion and moldova is orthodox christian
+12-24 21:01:33.345  8505  8505 I TRADUCTOR: traducido en 118 ms: The major religion and moldova is orthodox christian. => La religión principal y Moldavia es cristiana ortodoxa.
+12-24 21:01:36.616  8505  8505 I TRADUCTOR: traducido en 114 ms: Soy alérgico al maní. => I'm allergic to peanuts.
+12-24 21:01:36.639  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:40.660  8505  8505 I TRADUCTOR: traducido en 387 ms: ¿Me puede ayudar? Estoy perdido. => Can you help me? I'm lost.
+12-24 21:01:40.685  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:43.841  8505  8505 I TRADUCTOR: traducido en 103 ms: La cuenta, por favor. => The bill, please.
+12-24 21:01:43.852  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:47.798  8505  8505 I TRADUCTOR: traducido en 314 ms: ¿A qué hora sale el próximo bus a Quito? => What time is the next bus to Quito leave?
+12-24 21:01:47.817  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:51.090  8505  8505 I TRADUCTOR: traducido en 139 ms: Perdí mi pasaporte. => I lost my passport.
+12-24 21:01:51.102  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:55.079  8505  8505 I TRADUCTOR: traducido en 428 ms: Me duele mucho la cabeza desde ayer. => My head hurts a lot since yesterday.
+12-24 21:01:55.094  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:01:58.593  8505  8505 I TRADUCTOR: traducido en 338 ms: Turn left at the corner and walk two blocks. => Gire a la izquierda en la esquina y camine dos bloques.
+12-24 21:02:02.676  8505  8505 I TRADUCTOR: traducido en 525 ms: Do you accept credit cards? => ¿Aceptas tarjetas de crédito?
+12-24 21:02:06.144  8505  8505 I TRADUCTOR: traducido en 443 ms: It costs twenty dollars. => Cuesta veinte dólares.
+12-24 21:02:09.482  8505  8505 I TRADUCTOR: traducido en 298 ms: Nice to meet you! => Encantado de conocerte!
+12-24 21:02:13.611  8505  8505 I TRADUCTOR: traducido en 460 ms: Please wait here, I will be back in ten minutes. => Por favor, espere aquí, volveré en diez minutos.
+12-24 21:02:16.774  8505  8505 I TRADUCTOR: traducido en 173 ms: la cuenta por favor => The bill, please.
+12-24 21:02:16.788  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:02:21.782  8505  8505 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:02:29.767  8505  8505 I TRADUCTOR: cámara: 7 pedazos en 1793 ms
+12-24 21:02:30.097  8505  8505 I TRADUCTOR: cartel: Today specials => Hoy especiales
+12-24 21:02:30.097  8505  8505 I TRADUCTOR: cartel: Grilled chicken with rice => Pollo a la parrilla con arroz.
+12-24 21:02:30.097  8505  8505 I TRADUCTOR: cartel: $ 12.50 => $ 12.50
+12-24 21:02:30.097  8505  8505 I TRADUCTOR: cartel: Vegetable soup => Sopa de verduras
+12-24 21:02:30.097  8505  8505 I TRADUCTOR: cartel: Fried fish with potatoes => Pescado frito con patatas
+12-24 21:02:30.097  8505  8505 I TRADUCTOR: cartel: Chocolate cake => Pastel de chocolate
+12-24 21:02:30.097  8505  8505 I TRADUCTOR: cartel: Please tell your waiter if you have any food allergies before you order your meal. We accept cash only. => Dígale a su camarero si tiene alguna alergia a los alimentos antes de ordenar su comida. Aceptamos solo efectivo.
+12-24 21:03:02.009  8505  8505 I TRADUCTOR: cámara: 7 pedazos en 1360 ms
+12-24 21:03:02.529  8505  8505 I TRADUCTOR: cartel: Today specials => Hoy especiales
+12-24 21:03:02.529  8505  8505 I TRADUCTOR: cartel: Grilled chicken with rice => Pollo a la parrilla con arroz.
+12-24 21:03:02.529  8505  8505 I TRADUCTOR: cartel: $ 12.50 => $ 12.50
+12-24 21:03:02.529  8505  8505 I TRADUCTOR: cartel: Vegetable soup => Sopa de verduras
+12-24 21:03:02.529  8505  8505 I TRADUCTOR: cartel: Fried fish with potatoes => Pescado frito con patatas
+12-24 21:03:02.529  8505  8505 I TRADUCTOR: cartel: Chocolate cake => Pastel de chocolate
+12-24 21:03:02.529  8505  8505 I TRADUCTOR: cartel: Please tell your waiter if you have any food allergies before you order your meal. We accept cash only. => Dígale a su camarero si tiene alguna alergia a los alimentos antes de ordenar su comida. Aceptamos solo efectivo.
+12-24 21:03:23.309  8505  8505 I TRADUCTOR: cámara: 0 pedazos en 587 ms
+12-24 21:03:33.369  8505  8505 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:03:34.460  8505  8505 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:03:36.820  8505  8505 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:03:37.933  8505  8505 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:03:40.019  8505  8505 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:03:41.364  8505  8505 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:03:42.480  8505  8505 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:03:43.553  8505  8505 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:03:50.885  8505 10462 I TextToSpeech: Disconnected from TTS engine
+12-24 21:03:50.930  8505  8505 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:03:51.017  8505 11462 W TextToSpeech: getVoices failed: not bound to TTS engine
+12-24 21:03:51.109  8505  8522 I TextToSpeech: Connected to TTS engine
+12-24 21:03:51.146  8505 10742 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:03:51.210  8505  8505 W TextToSpeech: stop failed: TTS engine connection not fully set up
+12-24 21:03:51.239  8505  9747 I TextToSpeech: Disconnected from TTS engine
+12-24 21:03:51.256  8505  8505 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:03:51.271  8505  9747 I TextToSpeech: Connected to TTS engine
+12-24 21:03:51.326  8505 10742 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:03:51.342  8505 11477 W TextToSpeech: getVoices failed: TTS engine connection not fully set up
+12-24 21:03:53.668  8505 11486 I TRADUCTOR: modelo es abierto en 1954 ms
+12-24 21:03:54.186  8505 11486 I TRADUCTOR: modelo en abierto en 518 ms
+12-24 21:03:55.477  8505  8505 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:03:55.496  8505 12544 W TextToSpeech: getVoices failed: not bound to TTS engine
+12-24 21:03:55.503  8505  8505 W TextToSpeech: stop failed: not bound to TTS engine
+12-24 21:03:55.517  8505 10124 I TextToSpeech: Disconnected from TTS engine
+12-24 21:03:55.524  8505  8505 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:03:55.532  8505  8522 I TextToSpeech: Connected to TTS engine
+12-24 21:03:55.534  8505 10124 I TextToSpeech: Connected to TTS engine
+12-24 21:03:55.539  8505 10742 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:03:55.549  8505 12549 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:03:55.550  8505 12550 W TextToSpeech: getVoices failed: TTS engine connection not fully set up
+12-24 21:03:57.357  8505 12555 I TRADUCTOR: modelo es abierto en 1484 ms
+12-24 21:03:57.785  8505 12555 I TRADUCTOR: modelo en abierto en 428 ms
+12-24 21:04:05.756 13981 13981 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:04:05.793 13981 13997 I TextToSpeech: Connected to TTS engine
+12-24 21:04:05.817 13981 14010 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:04:05.821 13981 14013 W TextToSpeech: getVoices failed: TTS engine connection not fully set up
+12-24 21:04:07.739 13981 14021 I TRADUCTOR: modelo es abierto en 1149 ms
+12-24 21:04:08.137 13981 14021 I TRADUCTOR: modelo en abierto en 398 ms
+12-24 21:04:09.720 13981 13981 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:04:19.059 13981 13981 I TRADUCTOR: traducido en 341 ms: Muchas gracias por su ayuda. => Thank you very much for your help.
+12-24 21:04:19.094 13981 13981 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:05:04.852 13981 13981 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:05:17.356 15298 15298 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:05:17.380 15298 15314 I TextToSpeech: Connected to TTS engine
+12-24 21:05:17.420 15298 15325 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:05:17.463 15298 15329 W TextToSpeech: getVoices failed: TTS engine connection not fully set up
+12-24 21:05:19.216 15298 15335 I TRADUCTOR: modelo es abierto en 1080 ms
+12-24 21:05:19.600 15298 15335 I TRADUCTOR: modelo en abierto en 383 ms
+12-24 21:05:21.949 16385 16385 W TRADUCTOR: datos: org.json.JSONException: End of input at character 296 of {
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:  "app": "Traductor JAT",
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:  "voz": true,
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:  "lento": true,
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:  "girar": true,
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:  "letra": 0,
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:  "invitado": "en",
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:  "frases": [
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:   {
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:    "yo": true,
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:    "dicho": "¿Dónde está el baño?",
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:    "traducido": "Where is the bathroom?",
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:    "hora": 1798146039365,
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:    "idioma": "en"
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:   },
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:   {
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:    "yo": false,
+12-24 21:05:21.949 16385 16385 W TRADUCTOR:    "dicho": 
+12-24 21:05:21.965 16385 16385 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:05:22.023 16385 16400 I TextToSpeech: Connected to TTS engine
+12-24 21:05:22.061 16385 16412 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:05:22.141 16385 16416 W TextToSpeech: getVoices failed: TTS engine connection not fully set up
+12-24 21:05:23.411 16385 16423 I TRADUCTOR: modelo es abierto en 633 ms
+12-24 21:05:23.788 16385 16423 I TRADUCTOR: modelo en abierto en 377 ms
+12-24 21:05:28.880 16385 16385 I TRADUCTOR: traducido en 294 ms: Hola. => Hi.
+12-24 21:05:28.943 16385 16385 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:05:31.067 17514 17514 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:05:31.090 17514 17529 I TextToSpeech: Connected to TTS engine
+12-24 21:05:31.100 17514 17542 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:05:31.146 17514 17547 W TextToSpeech: getVoices failed: TTS engine connection not fully set up
+12-24 21:05:32.893 17514 17552 I TRADUCTOR: modelo es abierto en 1017 ms
+12-24 21:05:33.311 17514 17552 I TRADUCTOR: modelo en abierto en 418 ms
+12-24 21:05:36.555 17514 17514 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:05:38.037 17514 17514 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:05:40.136 17514 17514 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:06:01.318 17514 17514 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:06:01.349 17514 18616 I TextToSpeech: Disconnected from TTS engine
+12-24 21:06:01.372 17514 18665 W TextToSpeech: getVoices failed: not bound to TTS engine
+12-24 21:06:01.375 17514 18616 I TextToSpeech: Connected to TTS engine
+12-24 21:06:01.379 17514 17542 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:06:03.484 17514 18668 I TRADUCTOR: modelo es abierto en 2003 ms
+12-24 21:06:13.642 17514 17514 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:06:14.176 17514 17514 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:06:15.518 17514 17514 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:06:15.942 17514 17514 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:06:16.038 17514 17514 I TRADUCTOR: bytes de internet: 100723727
+12-24 21:06:46.739 17514 18607 I TextToSpeech: Disconnected from TTS engine
+12-24 21:06:46.741 17514 17514 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:06:46.754 17514 19540 W TextToSpeech: getVoices failed: not bound to TTS engine
+12-24 21:06:46.772 17514 18617 I TextToSpeech: Connected to TTS engine
+12-24 21:06:46.775 17514 19534 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:06:48.395 17514 19543 I TRADUCTOR: modelo es abierto en 1501 ms
+12-24 21:06:49.938 17514 19543 I TRADUCTOR: modelo en abierto en 1543 ms
+12-24 21:06:50.424 17514 17514 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:07:04.164 17514 19543 I TRADUCTOR: paró a los 400 ms; última palabra 0, último sonido 0
+12-24 21:07:04.638 17514 19543 I TRADUCTOR: oído en: 
+12-24 21:07:05.286 17514 19543 I TRADUCTOR: paró a los 400 ms; última palabra 0, último sonido 0
+12-24 21:07:05.333 17514 19543 I TRADUCTOR: oído es: 
+12-24 21:07:06.164 17514 18608 I TextToSpeech: Disconnected from TTS engine
+12-24 21:07:06.167 17514 17514 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:07:06.178 17514 20598 W TextToSpeech: getVoices failed: not bound to TTS engine
+12-24 21:07:06.229 17514 19543 I TRADUCTOR: paró a los 1400 ms; última palabra 1400, último sonido 1400
+12-24 21:07:06.231 17514 18607 I TextToSpeech: Connected to TTS engine
+12-24 21:07:06.236 17514 20592 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:07:06.556 17514 19543 I TRADUCTOR: oído en: the major really
+12-24 21:07:07.507 17514 20601 I TRADUCTOR: modelo es abierto en 1175 ms
+12-24 21:07:19.432 17514 20601 I TRADUCTOR: paró a los 1400 ms; última palabra 0, último sonido 1400
+12-24 21:07:19.529 17514 20601 I TRADUCTOR: oído es: 
+12-24 21:07:40.759 21299 21299 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:07:40.813 21299 21331 W TextToSpeech: getVoices failed: not bound to TTS engine
+12-24 21:07:40.854 21299 21315 I TextToSpeech: Connected to TTS engine
+12-24 21:07:40.864 21299 21335 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:08:09.983 21299 21299 I TRADUCTOR: voz en-us-x-tpf-local: lee
+12-24 21:08:13.202 21299 21299 I TRADUCTOR: bytes de internet: 0
+12-24 21:08:31.985 21783 21783 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-24 21:08:32.014 21783 21800 I TextToSpeech: Connected to TTS engine
+12-24 21:08:32.030 21783 21812 I TextToSpeech: Setting up the connection to TTS engine...
+12-24 21:08:32.245 21783 21819 W TextToSpeech: getVoices failed: TTS engine connection not fully set up
