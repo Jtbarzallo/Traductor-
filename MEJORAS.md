@@ -9,7 +9,10 @@
 - [x] 🌐 Traducir sin internet: app Android con el modelo de idioma guardado en el celular (se baja una vez, por WiFi).
 
 ## Traductor JAT (Android): ideas propuestas el 24 dic 2026, falta que Jorge decida
-- [ ] 🆘 Frases seguras: botones grandes con frases ya revisadas (médico, restaurante, hotel, policía), para no depender de la traducción automática.
-- [ ] 📷 Leer carteles y menús con la cámara, sin internet, y oírlos en español.
-- [ ] 🌎 Más idiomas de la página (portugués, francés, italiano, alemán…): unos 60 a 80 MB cada uno. En portugués la voz libre falla bastante.
+- [x] 🆘 Frases seguras: botones grandes con frases ya revisadas (médico, restaurante, hotel, policía), para no depender de la traducción automática.
+- [x] 📷 Leer carteles y menús con la cámara, sin internet, y oírlos en español.
+- [x] 🌎 Más idiomas de la página (portugués, francés, italiano, alemán…): unos 60 a 80 MB cada uno. En portugués la voz libre falla bastante.
 - [ ] 🔑 Pasar la clave de firma a un secreto de GitHub.
+- [ ] ⭐ Mis frases: guardar como botón cualquier traducción que Jorge use seguido.
+- [ ] 💵 Precios del menú en voz alta y cambio de moneda aproximado, con el valor que Jorge escriba.
+- [ ] 🈶 Que la cámara lea chino, japonés y coreano (unos 4 MB más por idioma).
