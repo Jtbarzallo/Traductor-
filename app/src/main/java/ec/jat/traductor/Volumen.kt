@@ -17,6 +17,6 @@ class Volumen {
     private companion object {
         const val OLVIDO = 0.99        // un golpe fuerte deja de contar en unos segundos
         const val PARTE = 0.15
-        const val MINIMO = 60.0
+        const val MINIMO = 20.0
     }
 }

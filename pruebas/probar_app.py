@@ -272,7 +272,7 @@ x = adb('logcat', '-d').splitlines(); anr = [' '.join(x[i:i+4])[:600] for i, l i
 sh('input keyevent HOME'); sh(f'cp "{DESC}/respaldo_traductor.json" /data/local/tmp/copia.json')
 adb('uninstall', P); ok('respaldo_traductor.json' in sh(f'ls "{DESC}"'), 'el respaldo sobrevive a desinstalar')
 sh(f'cp /data/local/tmp/copia.json "{DESC}/respaldo_traductor.json"')
-adb('install', 'prueba.apk', t=300); abrir(); espera(lambda: halla('Lo guardado en tu celular'), 20); sh('input keyevent 4'); time.sleep(1); toca('☰ Más', baja=0); toca('Recuperar mi respaldo'); time.sleep(3); foto('16_elegir_respaldo')
+adb('install', 'prueba.apk', t=300); abrir(); espera(lambda: halla('Lo guardado en tu celular'), 20); toca('Entrar sin bajar'); toca('🆘 Frases', baja=0); toca('Restaurante', baja=0); toca('La cuenta, por favor.'); ok(halla('The bill, please.'), 'las frases seguras sirven aunque no se haya bajado nada'); toca('Cerrar', baja=0); sh('input keyevent 4'); time.sleep(1); toca('☰ Más', baja=0); toca('Recuperar mi respaldo'); time.sleep(3); foto('16_elegir_respaldo')
 if not halla('respaldo_traductor.json'):
     for t in ('Show roots', 'Downloads', 'Traductor JAT'):
         b = halla(t, -1); b and pulsa(b); time.sleep(2)

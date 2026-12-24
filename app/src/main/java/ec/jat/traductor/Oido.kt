@@ -119,7 +119,7 @@ class Oido(private val ctx: Context) {
 
     private companion object {
         const val HZ = 16000
-        const val PAUSA = 1500L        // silencio que da por terminada la frase
+        const val PAUSA = 2000L        // silencio que da por terminada la frase
         const val PAUSA_CON_RUIDO = 3500L
         const val ESPERA = 8000L       // cuánto espera a que empiece a hablar
         const val MAXIMO = 60000L

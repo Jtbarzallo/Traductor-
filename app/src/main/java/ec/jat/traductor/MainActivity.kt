@@ -324,8 +324,7 @@ class MainActivity : Activity() {
             bajar.isEnabled = !Modelos.trabajando
             bajar.text = if (Modelos.trabajando) "Bajando… no cierres la app" else "⬇ Bajar por WiFi (${Modelos.faltan(otroIdioma).sumOf { it.mb }} MB)"
             instalar.visibility = if (leer.all { voz.hay(it.first) }) View.GONE else View.VISIBLE
-            seguir.visibility = if (Modelos.traduce(otroIdioma)) View.VISIBLE else View.GONE
-            seguir.text = if (c) "✅ Empezar a conversar" else "✏️ Usar ya, escribiendo"
+            seguir.text = when { c -> "✅ Empezar a conversar"; Modelos.traduce(otroIdioma) -> "✏️ Usar ya, escribiendo"; else -> "🆘 Entrar sin bajar, solo frases" }
             if (c && !eraCompleto) v.pintar(seguir, VERDE).also { seguir.setTextColor(BLANCO); eraCompleto = true; calentar() }
         }
         main.post(reloj); voz.revisar()
