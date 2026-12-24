@@ -68,6 +68,7 @@ class MainActivity : Activity() {
     private lateinit var mio: Lado
     private lateinit var invitado: Lado
     private lateinit var raiz: FrameLayout
+    private lateinit var mesa: View
     var encima: View? = null; private set                 // pantalla abierta sobre la conversación
     private var oyendo: Lado? = null
     private var quiereHablar: Lado? = null           // a quién escuchar cuando den el permiso
@@ -88,7 +89,7 @@ class MainActivity : Activity() {
             addView(v.boton("📷 Leer", 18f, v.gris, v.tinta) { foto.abrir() }, v.medidas(0, v.d(62), 1f).apply { leftMargin = v.d(8); rightMargin = v.d(8) })
             addView(v.boton("☰ Más", 18f, v.gris, v.tinta) { menu() }, v.medidas(0, v.d(62), 0.9f))
         }
-        val mesa = v.columna().apply {
+        mesa = v.columna().apply {
             setPadding(v.d(8), v.d(8), v.d(8), v.d(8))
             addView(invitado.vista, v.medidas(LLENO, 0, 1f))
             addView(barra, v.medidas(LLENO, JUSTO).apply { topMargin = v.d(8); bottomMargin = v.d(4) })
@@ -241,16 +242,18 @@ class MainActivity : Activity() {
                 addView(v.boton("🔃", 28f, v.gris, v.tinta) { grande.rotation = if (grande.rotation == 0f) 180f else 0f }.apply { contentDescription = "Girar la letra" }, v.medidas(v.d(76), v.d(76)).apply { leftMargin = v.d(8); rightMargin = v.d(8) })
                 addView(v.boton("✖ ${t.cerrar}", 22f, v.gris, v.tinta) { cerrar(); volver() }, v.medidas(0, v.d(76), 1f))
             })
-        }.also { raiz.addView(it) }
+        }.also(::tapar)
     }
 
     // ---------- pantallas encima de la conversación
     fun abrir(titulo: String, llenar: LinearLayout.() -> Unit) {
         cerrar(); dejarDeOir()
         val c = v.columna().apply { setPadding(v.d(16), v.d(16), v.d(16), v.d(16)); addView(v.texto(titulo, 28f, negrita = true)); llenar() }
-        encima = ScrollView(this).apply { setBackgroundColor(v.fondo); isClickable = true; addView(c) }.also { raiz.addView(it) }
+        encima = ScrollView(this).apply { setBackgroundColor(v.fondo); isClickable = true; addView(c) }.also(::tapar)
     }
-    fun cerrar() { encima?.let(raiz::removeView); encima = null; pintarModelos = null; main.removeCallbacks(reloj) }
+    /** Lo de abajo se esconde, para que un lector de pantalla no lo lea ni se pueda tocar. */
+    private fun tapar(w: View) { raiz.addView(w); mesa.visibility = View.INVISIBLE }
+    fun cerrar() { encima?.let(raiz::removeView); encima = null; mesa.visibility = View.VISIBLE; pintarModelos = null; main.removeCallbacks(reloj) }
     fun LinearLayout.grande(t: String, color: Int = v.gris, letra: Int = v.tinta, al: () -> Unit) =
         v.boton(t, 22f, color, letra, al).also { addView(it, v.medidas(LLENO, JUSTO).apply { topMargin = v.d(12) }); it.minHeight = v.d(70) }
 

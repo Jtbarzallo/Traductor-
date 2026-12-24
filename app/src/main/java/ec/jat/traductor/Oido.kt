@@ -72,17 +72,22 @@ class Oido(private val ctx: Context) {
     private fun oir(r: Recognizer, s: Sonido, mio: Int, parcial: (String) -> Unit): String {
         val b = ByteArray(HZ / 10 * 2)                   // una décima de segundo
         val frases = ArrayList<String>()
-        var ms = 0L; var cambio = 0L; var antes = ""
+        val volumen = Volumen()
+        var ms = 0L; var cambio = 0L; var sonido = 0L; var antes = ""
         while (!terminar && mio == turno && ms < MAXIMO) {
             val n = s.leer(b)
             if (n <= 0) break
             ms += n * 1000L / (HZ * 2)
+            if (volumen.hayVoz(b, n)) sonido = ms
             val ahora = if (r.acceptWaveForm(b, n)) {
                 JSONObject(r.result).optString("text").let { if (it.isNotBlank()) frases += it }; ""
             } else JSONObject(r.partialResult).optString("partial")
             val todo = (frases + ahora).filter { it.isNotBlank() }.joinToString(" ")
             if (todo != antes) { antes = todo; cambio = ms; parcial(todo) }
-            if (ms - cambio > if (antes.isEmpty()) ESPERA else PAUSA) break
+            // a veces el texto tarda en cambiar aunque la persona siga hablando: solo se corta si además hay silencio.
+            // Con mucho ruido nunca hay silencio, y entonces manda el texto.
+            if (antes.isEmpty()) { if (ms - cambio > ESPERA) break }
+            else if (ms - maxOf(cambio, sonido) > PAUSA || ms - cambio > PAUSA_CON_RUIDO) break
         }
         frases += JSONObject(r.finalResult).optString("text")
         return frases.filter { it.isNotBlank() }.joinToString(" ")
@@ -114,6 +119,7 @@ class Oido(private val ctx: Context) {
     private companion object {
         const val HZ = 16000
         const val PAUSA = 1500L        // silencio que da por terminada la frase
+        const val PAUSA_CON_RUIDO = 3500L
         const val ESPERA = 8000L       // cuánto espera a que empiece a hablar
         const val MAXIMO = 60000L
     }

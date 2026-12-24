@@ -213,9 +213,13 @@ toca('📷 Leer', baja=0); foto('23_leer'); toca('Tomar foto'); w = espera(lambd
 c = [l.split('cartel: ')[-1] for l in logs('cartel: ')]; j = llano(' '.join(x.split('=> ')[-1] for x in c)); [nota('   ' + x) for x in c]
 ok(w and all(k in j for k in ('pollo', 'arroz', '1250', 'sopa', 'pescado', 'alerg', 'efectivo')), 'lee un menú torcido y lo dice en español, en modo avión')
 sh('input swipe 500 1500 500 700 300'); time.sleep(1); foto('25_menu_abajo'); toca('Otra foto'); sh(f'rm /data/data/{P}/files/foto.jpg')
-sh('mkdir -p /sdcard/Pictures'); adb('push', '/tmp/menu.jpg', '/sdcard/Pictures/menu.jpg'); 
+sh('mkdir -p /sdcard/Pictures'); adb('push', '/tmp/menu.jpg', '/sdcard/Pictures/menu.jpg'); adb('push', '/tmp/menu.jpg', '/sdcard/Download/menu.jpg'); 
 espera(lambda: sh('content call --uri content://media --method scan_volume --arg external_primary') and 'menu.jpg' in sh('content query --uri content://media/external/images/media --projection _display_name'), 40, 3); time.sleep(3)
-n = len(logs('cartel: ')); toca('Elegir una foto guardada'); time.sleep(6); foto('26_elegir'); b = halla('menu.jpg')
+n = len(logs('cartel: ')); toca('Elegir una foto guardada'); time.sleep(6); foto('26_elegir')
+if not halla('menu.jpg'):
+    for t in ('Show roots', 'Downloads'): b = halla(t, -1); b and pulsa(b); time.sleep(3)
+    foto('26b_elegir')
+b = halla('menu.jpg')
 if b: U.click((b[0]+b[2])//2, max(b[1] - 150, (b[1]+b[3])//2 if b[3] - b[1] > 200 else b[1] - 150))
 ok(espera(lambda: len(logs('cartel: ')) > n, 30), 'lee una foto elegida de la galería'); foto('27_elegida')
 for _ in range(3):
