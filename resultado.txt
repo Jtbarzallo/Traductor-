@@ -1,0 +1,60 @@
+OK  la primera vez enseña qué falta y cuánto pesa
+OK  solo con datos móviles (internet por datos: True) no baja nada y pide WiFi
+OK  no quedó nada bajado con datos móviles
+OK  un archivo dañado se rechaza y lo dice
+OK  baja todo por WiFi (8 s)
+OK  una descarga cortada sigue desde donde quedó
+OK  encuentra la voz en inglés que ya trae el celular
+ocupa guardado: 169 MB
+OK  modo avión puesto, sin internet
+OK  en modo avión abre directo en la conversación
+OK  escrito español → inglés: Where is the bathroom?
+OK  escrito inglés → español: Necesito un médico, por favor.
+OK  lee en voz alta sin internet: voz en-us-x-tpf-local: lee
+OK  pide permiso del micrófono
+OK  si dice que no, avisa y deja escribir
+OK  con permiso abre el micrófono de verdad y escucha
+OK  si nadie habla, lo dice y se apaga solo
+OK  solo escucha un lado a la vez
+OK  voz es (1 s): «Buenos días, necesito una habitación para dos personas» → oyó «buenos días necesito una habitación para dos personas» → «Good morning I need a room for two people.»
+OK  voz en (2 s): «How much does the ticket to the airport cost» → oyó «how much does the ticket to the airport cost» → «¿Cuánto cuesta el boleto al aeropuerto?»
+OK  voz es (1 s): «dónde queda el hospital más cercano» → oyó «dónde queda el hospital más cercano» → «Where is the nearest hospital?»
+OK  voz en (2 s): «the bus leaves tomorrow at seven in the morning» → oyó «the bus leaves tomorrow at seven in the morning» → «El autobús sale mañana a las siete de la mañana.»
+OK  voz es (1 s): «mi hermano está enfermo y necesita un médico» → oyó «mi hermano está enfermo y necesita un médico» → «My brother is sick and needs a doctor.»
+OK     Soy alérgico al maní. → I am allergic to peanut.
+OK     ¿Me puede ayudar? Estoy perdido. → Can you help me? I'm lost.
+OK     La cuenta, por favor. → The account, please.
+OK     ¿A qué hora sale el próximo bus a Quito? → What time is the next bus to Quito leave?
+OK     Perdí mi pasaporte. → I lost my passport.
+OK     Me duele mucho la cabeza desde ayer. → My head hurts a lot since yesterday.
+OK     Turn left at the corner and walk two blocks. → Gire a la izquierda en la esquina y camine dos bloques.
+OK     Do you accept credit cards? → ¿Aceptas tarjetas de crédito?
+OK     It costs twenty dollars. → Cuesta veinte dólares.
+OK     Nice to meet you! → Encantado de conocerte!
+OK     Please wait here, I will be back in ten minutes. → Por favor, espere aquí, volveré en diez minutos.
+tiempo: modelo es abierto en 905 ms
+tiempo: modelo en abierto en 275 ms
+tiempo: traducido en 297 ms: ¿Dónde está el baño? => Where is the bathroom?
+tiempo: traducido en 191 ms: I need a doctor, please. => Necesito un médico, por favor.
+tiempo: traducido en 44 ms: Buenos días necesito una habitación para dos personas. => Go
+OK  memoria con los dos idiomas abiertos: 345 MB
+OK  la traducción se puede tocar
+OK  al tocarla sale en toda la pantalla
+OK  ajustes: cambian
+OK  sin internet, buscar actualización avisa y no se cae
+OK  firma JanOceans
+OK  modo oscuro y letra del celular agrandada
+OK  con datos móviles prendidos no gastó nada: 0 bytes en un minuto de uso
+OK  respaldo en Descargas: 19 frases y ajustes
+OK  al cerrar y abrir sigue la conversación
+OK  con los datos dañados abre igual
+OK  y no pisa el respaldo sano
+golpes al azar: 4200 toques
+OK  no se cayó ninguna vez 
+OK  no se trabó ninguna vez 
+OK  el respaldo sobrevive a desinstalar
+OK  recupera la conversación después de reinstalar
+WiFi con internet: True
+OK  una versión vieja avisa sola que hay otra nueva
+
+Android API 33: TODO BIEN
