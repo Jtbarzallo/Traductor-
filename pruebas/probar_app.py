@@ -35,7 +35,11 @@ def pantalla():
     for _ in range(4):
         try:
             U = U or uiautomator2.connect()
-            return list(ET.fromstring(U.dump_hierarchy().encode()).iter('node'))
+            ns = list(ET.fromstring(U.dump_hierarchy().encode()).iter('node'))
+            trabada = next((n.get('text') for n in ns if "isn't responding" in n.get('text', '')), None)
+            if not trabada: return ns
+            # el lanzador del simulador a veces se traba al prender; si fuera nuestra app, cuenta como falla
+            print('aviso del sistema:', trabada); 'Traductor' in trabada and ok(False, trabada); U(text='Close app').click(); time.sleep(2)
         except Exception as e: print('pantalla:', e); U = None; time.sleep(2)
     return []
 def halla(t, cual=0):
