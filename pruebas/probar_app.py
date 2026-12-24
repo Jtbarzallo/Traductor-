@@ -187,7 +187,11 @@ if b := halla('respaldo_traductor.json'):       # en Android 11 "input tap" no c
 foto('18_recuperado'); ok(halla('Respaldo recuperado'), 'recupera la conversación después de reinstalar')
 
 # ---------- 5. aviso de versión nueva
-adb('uninstall', P); red(True, False); adb('install', 'vieja.apk', t=300); abrir()
-ok(espera(lambda: halla('Hay una versión nueva'), 25), 'una versión vieja avisa sola que hay otra nueva'); foto('19_actualizar')
+adb('uninstall', P); red(True, False); adb('install', 'vieja.apk', t=300)
+nota(f"WiFi con internet: {bool(espera(lambda: 'VALIDATED' in ' '.join(l for l in sh('dumpsys connectivity').splitlines() if 'NetworkAgentInfo' in l and 'WIFI' in l), 60, 2))}"); abrir()
+for _ in range(3):       # GitHub a veces no contesta a las máquinas de prueba: se vuelve a abrir, como haría una persona
+    if espera(lambda: halla('Hay una versión nueva'), 20): break
+    print(logs('actualizar')); cerrar(); abrir()
+ok(halla('Hay una versión nueva'), 'una versión vieja avisa sola que hay otra nueva'); foto('19_actualizar')
 nota(f'\nAndroid API {API}: {"TODO BIEN" if not mal else str(mal) + " FALLAS"}')
 sys.exit(1 if mal else 0)

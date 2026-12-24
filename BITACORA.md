@@ -21,7 +21,8 @@
 **Encontrado y corregido en las pruebas**
 - La app se cerraba al abrir: dos traductores de ML Kit arrancando a la vez. Ahora van en fila (`Traduccion.kt`). REGLA: nunca llamar a ML Kit fuera de esa fila.
 - Buscar actualización podía salir por datos móviles, y ML Kit mandaba estadísticas a Google: las dos cosas cerradas.
-- Una vez, en Android 11 y con toques al azar, la app se quedó trabada. Causa probable: preguntar las voces al motor desde la pantalla. Se pasó a un hilo aparte y no volvió a salir, pero la causa no quedó confirmada.
+- En Android 11 simulado, con toques al azar muy rápidos, el sistema avisó dos veces que la app no respondía. El registro mostró la app libre, no ocupada. Se quitó la segunda ventana de la traducción gigante y con 4200 toques no volvió a salir. La causa exacta no quedó confirmada: vigilar en el Redmi.
+- Las voces se buscan en un hilo aparte y se vuelve a preguntar si el motor recién prendido dice que no hay.
 - Un archivo de datos dañado podía pisar el respaldo sano: ahora se aparta.
 
 **Se sabe:** es una traducción sencilla. "La cuenta, por favor" sale "The account, please" (lo correcto es "The bill").

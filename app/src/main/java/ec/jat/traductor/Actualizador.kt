@@ -60,7 +60,7 @@ object Actualizador {
                     val a = assets.getJSONObject(i)
                     if (a.optString("name").endsWith(".apk")) url = a.optString("browser_download_url")
                 }
-            } catch (e: Exception) { error = "Sin internet o GitHub no responde" }
+            } catch (e: Exception) { android.util.Log.w(DIARIO, "actualizar: $e"); error = "Sin internet o GitHub no responde" }
             val err = error; val link = url; val nv = nueva; val nt = notas
             main.post {
                 buscando = false
