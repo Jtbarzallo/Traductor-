@@ -90,6 +90,7 @@ def prueba_humana(idioma, boton):
     for audio, dicho in humanas(idioma):
         sp.run(f'ffmpeg -v error -y -i {audio} -af apad=pad_dur=3 -ar 16000 -ac 1 -c:a pcm_s16le -map_metadata -1 -fflags +bitexact -flags:a +bitexact /tmp/v16.wav', shell=True, check=True)
         oyo, x = oir(idioma, boton); p_ = difflib.SequenceMatcher(None, junto(dicho), junto(oyo), autojunk=False).ratio(); pares.append(p_)
+        largo = sp.run(f'ffprobe -v error -show_entries format=duration -of csv=p=0 {audio}', shell=True, capture_output=True, text=True).stdout.strip(); nota(f'      dura {largo} s; ' + logs('paró a los')[-1].split('TRADUCTOR: ')[-1])
         nota(f'   persona real, {p_:.0%}: «{dicho}» → oyó «{oyo}» → «{x}»')
     m = sum(pares) / len(pares) if pares else 0; ok(m > .5, f'entiende a personas reales en {idioma}: parecido {m:.0%} en {len(pares)} frases')
 def voz(texto, idioma, boton='🎤 Speak'):
@@ -199,7 +200,7 @@ ok(escribe('la cuenta por favor') == 'The bill, please.', 'una frase conocida us
 
 # frases seguras
 toca('🆘 Frases', baja=0); foto('20_frases'); toca('Médico', baja=0); time.sleep(1); foto('21_medico'); toca('Me duele el pecho.'); time.sleep(1); foto('22_frase')
-ok(halla('My chest hurts.') and 'lee' in logs('voz ')[-1], 'frase segura: sale gigante y la lee'); toca('Close', baja=0); ok(halla('Llame a una ambulancia'), 'al cerrar vuelve a la lista')
+ok(halla('My chest hurts.') and 'lee' in logs('voz ')[-1], 'frase segura: sale gigante y la lee'); toca('Cerrar', baja=0); ok(halla('Llame a una ambulancia'), 'al cerrar vuelve a la lista')
 sh('input keyevent 4'); time.sleep(1)
 
 # leer con la cámara
@@ -271,7 +272,7 @@ x = adb('logcat', '-d').splitlines(); anr = [' '.join(x[i:i+4])[:600] for i, l i
 sh('input keyevent HOME'); sh(f'cp "{DESC}/respaldo_traductor.json" /data/local/tmp/copia.json')
 adb('uninstall', P); ok('respaldo_traductor.json' in sh(f'ls "{DESC}"'), 'el respaldo sobrevive a desinstalar')
 sh(f'cp /data/local/tmp/copia.json "{DESC}/respaldo_traductor.json"')
-adb('install', 'prueba.apk', t=300); abrir(); sh('input keyevent 4'); time.sleep(1); toca('☰ Más', baja=0); toca('Recuperar mi respaldo'); time.sleep(3); foto('16_elegir_respaldo')
+adb('install', 'prueba.apk', t=300); abrir(); espera(lambda: halla('Lo guardado en tu celular'), 20); sh('input keyevent 4'); time.sleep(1); toca('☰ Más', baja=0); toca('Recuperar mi respaldo'); time.sleep(3); foto('16_elegir_respaldo')
 if not halla('respaldo_traductor.json'):
     for t in ('Show roots', 'Downloads', 'Traductor JAT'):
         b = halla(t, -1); b and pulsa(b); time.sleep(2)

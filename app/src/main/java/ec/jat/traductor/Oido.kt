@@ -89,6 +89,7 @@ class Oido(private val ctx: Context) {
             if (antes.isEmpty()) { if (ms - cambio > ESPERA) break }
             else if (ms - maxOf(cambio, sonido) > PAUSA || ms - cambio > PAUSA_CON_RUIDO) break
         }
+        Log.i(DIARIO, "paró a los $ms ms; última palabra $cambio, último sonido $sonido")
         frases += JSONObject(r.finalResult).optString("text")
         return frases.filter { it.isNotBlank() }.joinToString(" ")
     }

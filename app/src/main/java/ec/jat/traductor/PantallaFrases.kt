@@ -24,7 +24,7 @@ class PantallaFrases(private val a: MainActivity) {
     private fun decir(f: Frases.Fila, volver: () -> Unit) {
         val frase = Frase(true, f.en(ES), f.en(a.otroIdioma), System.currentTimeMillis(), a.otroIdioma.codigo)
         a.datos.agregar(frase); a.pintar()
-        a.enGrande(frase, paraMi = false, volver)
+        a.enGrande(frase, paraMi = false, botones = ES, volver = volver)
         if (a.datos.ajustes.voz) a.leer(listOf(frase.traducido), a.otroIdioma)
     }
 }

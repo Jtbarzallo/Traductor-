@@ -226,9 +226,9 @@ class MainActivity : Activity() {
 
     // ---------- la traducción en toda la pantalla, para mostrarla o leerla de lejos
     /** paraMi: está en español y al derecho; si no, está en el idioma del invitado y mirando hacia él. */
-    fun enGrande(f: Frase, paraMi: Boolean, volver: () -> Unit = {}) {
+    fun enGrande(f: Frase, paraMi: Boolean, botones: Idioma = if (paraMi) ES else invitado(f.idioma), volver: () -> Unit = {}) {
         cerrar(); dejarDeOir()
-        val i = if (paraMi) ES else invitado(f.idioma); val t = i.t
+        val i = if (paraMi) ES else invitado(f.idioma); val t = botones.t
         val grande = v.texto(f.traducido, 60f, v.tinta, true).apply {
             gravity = Gravity.CENTER; setAutoSizeTextTypeUniformWithConfiguration(24, 72, 2, TypedValue.COMPLEX_UNIT_DIP)
             rotation = if (!paraMi && datos.ajustes.girar) 180f else 0f
