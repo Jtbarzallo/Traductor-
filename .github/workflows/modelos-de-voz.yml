@@ -1,18 +1,18 @@
 name: Modelos de voz
-on: { workflow_dispatch: }      # solo a mano: ya están publicados en Releases "modelos-voz"
+on: { push: { branches: [ traductor-android ], paths: [ .github/workflows/modelos-de-voz.yml ] } }
 permissions: { contents: write }
 jobs:
   modelos:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - name: Bajar, medir y comprobar
-        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Copiar los que falten a Releases "modelos-voz" (Apache 2.0)
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
-          mkdir m; cd m
-          for z in vosk-model-small-es-0.42 vosk-model-small-en-us-0.15; do curl -fsSLO --retry 3 https://alphacephei.com/vosk/models/$z.zip; unzip -tq $z.zip; done
-          ls -l; sha256sum *.zip | tee SHA256.txt; for z in *.zip; do unzip -l $z | tail -1; unzip -l $z | grep -i -E "readme|license" || true; done
-          curl -s https://repo1.maven.org/maven2/com/alphacephei/vosk-android/maven-metadata.xml | grep -E "version|latest"
-          curl -s https://dl.google.com/dl/android/maven2/com/google/mlkit/translate/maven-metadata.xml | grep -E "version|latest"
-          curl -s https://repo1.maven.org/maven2/net/java/dev/jna/jna/maven-metadata.xml | grep -E "latest"
-          gh release view modelos-voz -R ${{ github.repository }} >/dev/null 2>&1 || gh release create modelos-voz *.zip SHA256.txt -R ${{ github.repository }} --latest=false --target ${{ github.sha }} --title "Modelos de voz (los baja la app sola)" --notes "Copia sin cambios de los modelos Vosk pequeños de Alpha Cephei (español 0.42 e inglés 0.15), licencia Apache 2.0. Origen: https://alphacephei.com/vosk/models"
+          mkdir m; cd m; ya=$(gh release view modelos-voz --json assets --jq '.assets[].name')
+          for z in es-0.42 en-us-0.15 pt-0.3 fr-0.22 it-0.22 de-0.15 cn-0.22 ja-0.22 ko-0.22 ru-0.22; do
+            f=vosk-model-small-$z.zip; curl -fsSLO --retry 3 https://alphacephei.com/vosk/models/$f; unzip -tq $f
+            echo "$ya" | grep -qx $f || gh release upload modelos-voz $f
+            echo "MODELO $f $(stat -c %s $f) $(sha256sum $f | cut -d' ' -f1) $(unzip -l $f | tail -1 | awk '{print $1}') $(unzip -l $f | awk '{print $4}' | grep / | cut -d/ -f1 | sort -u | tr '\n' ',')"
+          done
+          sha256sum *.zip > SHA256.txt; gh release upload modelos-voz SHA256.txt --clobber
