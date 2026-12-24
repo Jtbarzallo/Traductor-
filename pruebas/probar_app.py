@@ -171,8 +171,14 @@ if not halla('respaldo_traductor.json'):
     for t in ('Show roots', 'Downloads', 'Traductor JAT'):
         b = halla(t, -1); b and pulsa(b); time.sleep(2)
 foto('17_elegir_respaldo'); toca('respaldo_traductor.json', baja=1); time.sleep(2)
-if not halla('Respaldo recuperado'):       # en Android 11 hay que tocar la tarjeta, no el nombre
-    b = halla('respaldo_traductor'); b and pulsa([b[0], b[1] - 300, b[2], b[1] - 200]); time.sleep(2)
+def dedo():       # un dedo de verdad se queda un instante; el toque de prueba es demasiado corto para la lista de Android 11
+    b = halla('respaldo_traductor.json'); x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; sh(f'input swipe {x} {y} {x+2} {y+2} 90')
+def largo():
+    b = halla('respaldo_traductor.json'); x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; sh(f'input swipe {x} {y} {x} {y} 900'); time.sleep(1); foto('17b_largo'); b = halla('Select') or halla('Open'); b and pulsa(b)
+def teclas(): sh('input keyevent 61 61 61 61 61 61; input keyevent 66')
+for modo in (dedo, largo, teclas):
+    if halla('Respaldo recuperado') or not halla('respaldo_traductor.json'): break
+    print('elegir archivo:', modo.__name__, [(n.get('text'), n.get('content-desc'), n.get('bounds')) for n in pantalla() if 'respaldo' in str(n.attrib)]); modo(); time.sleep(3)
 foto('18_recuperado'); ok(halla('Respaldo recuperado'), 'recupera la conversación después de reinstalar')
 
 # ---------- 5. aviso de versión nueva
