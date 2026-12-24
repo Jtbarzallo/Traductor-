@@ -177,8 +177,8 @@ if not halla('respaldo_traductor.json'):
     for t in ('Show roots', 'Downloads', 'Traductor JAT'):
         b = halla(t, -1); b and pulsa(b); time.sleep(2)
 foto('17_elegir_respaldo'); toca('respaldo_traductor.json', baja=1); time.sleep(2)
-if halla('respaldo_traductor.json'):       # en Android 11 hay que tocar el dibujo de la tarjeta, no el nombre
-    b = halla('respaldo_traductor.json'); sh(f'input tap {(b[0]+b[2])//2 - 60} {b[1] - 220}'); time.sleep(3)
+if b := halla('respaldo_traductor.json'):       # en Android 11 "input tap" no cuenta como dedo y la lista de archivos lo ignora
+    U.click((b[0]+b[2])//2, b[1] - 200); time.sleep(3)
 foto('18_recuperado'); ok(halla('Respaldo recuperado'), 'recupera la conversación después de reinstalar')
 
 # ---------- 5. aviso de versión nueva
