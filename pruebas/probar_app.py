@@ -67,7 +67,8 @@ def voz(texto, idioma):
     """Crea una voz artificial, la pone como si llegara por el micrófono y toca Hablar."""
     sp.run(['pico2wave', '-l', {'es': 'es-ES', 'en': 'en-US'}[idioma], '-w', '/tmp/v.wav', texto], check=True)
     sp.run('ffmpeg -v error -y -i /tmp/v.wav -af "adelay=500,apad=pad_dur=3" -ar 16000 -ac 1 -map_metadata -1 -fflags +bitexact -flags:a +bitexact /tmp/v16.wav', shell=True, check=True)
-    adb('push', '/tmp/v16.wav', f'/sdcard/Android/data/{P}/files/voz.wav'); sh(f'chmod 666 /sdcard/Android/data/{P}/files/voz.wav')
+    F = f'/data/data/{P}/files/voz.wav'; adb('push', '/tmp/v16.wav', '/data/local/tmp/v.wav')
+    sh(f'cp /data/local/tmp/v.wav {F}; chown $(stat -c %u:%g /data/data/{P}) {F}; restorecon {F}')
     n, m = len(logs('oído ' + idioma)), len(logs('traducido en'))
     toca('🎤 Hablar' if idioma == 'es' else '🎤 Speak', baja=0)
     x = espera(lambda: logs('traducido en')[m:], 40, .5)
@@ -124,7 +125,7 @@ toca('🎤 Hablar', baja=0); time.sleep(1); toca('🎤 Speak', baja=0); time.sle
 for idioma, dicho, claves in [('es', 'Buenos días, necesito una habitación para dos personas', ('room', 'two')), ('en', 'How much does the ticket to the airport cost', ('aeropuerto',)),
                               ('es', 'dónde queda el hospital más cercano', ('hospital',)), ('en', 'the bus leaves tomorrow at seven in the morning', ('autobus', 'manana')), ('es', 'mi hermano está enfermo y necesita un médico', ('brother', 'doctor'))]:
     t = time.time(); oyo, r = voz(dicho, idioma); ok(all(c in llano(r) for c in claves), f'voz {idioma} ({time.time()-t:.0f} s): «{dicho}» → oyó «{oyo}» → «{r}»')
-time.sleep(1); foto('10_hablado')
+time.sleep(1); foto('10_hablado'); viva()
 # calidad: frases de todos los días
 for yo, l in ((True, ['Soy alérgico al maní.', '¿Me puede ayudar? Estoy perdido.', 'La cuenta, por favor.', '¿A qué hora sale el próximo bus a Quito?', 'Perdí mi pasaporte.', 'Me duele mucho la cabeza desde ayer.']),
               (False, ['Turn left at the corner and walk two blocks.', 'Do you accept credit cards?', 'It costs twenty dollars.', 'Nice to meet you!', 'Please wait here, I will be back in ten minutes.'])):

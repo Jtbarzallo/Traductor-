@@ -89,7 +89,7 @@ class Oido(private val ctx: Context) {
 
     @SuppressLint("MissingPermission")                   // la pantalla pide el permiso antes de escuchar
     private fun abrirSonido(): Sonido {
-        val archivo = File(ctx.getExternalFilesDir(null), "voz.wav")
+        val archivo = File(ctx.filesDir, "voz.wav")
         if (BuildConfig.PRUEBA && archivo.exists()) return object : Sonido {
             val e: InputStream = archivo.inputStream().buffered().apply { skip(44) }
             override fun leer(b: ByteArray) = e.read(b)

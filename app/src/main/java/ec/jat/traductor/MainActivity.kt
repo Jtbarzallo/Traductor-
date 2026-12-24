@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.text.InputType
@@ -26,9 +27,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import com.google.mlkit.nl.translate.Translation
-import com.google.mlkit.nl.translate.Translator
-import com.google.mlkit.nl.translate.TranslatorOptions
 import ec.jat.traductor.Modelos.Paso
 import ec.jat.traductor.Vistas.Companion.BLANCO
 import ec.jat.traductor.Vistas.Companion.JUSTO
@@ -67,7 +65,6 @@ class MainActivity : Activity() {
     private var oyendo: Lado? = null
     private var quiereHablar: Lado? = null           // a quién escuchar cuando den el permiso
     private val main = Handler(Looper.getMainLooper())
-    private val traductores = HashMap<String, Translator>()
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -105,7 +102,7 @@ class MainActivity : Activity() {
     /** Abre los modelos antes de que hagan falta, para que la primera frase no demore. */
     private fun calentar() {
         IDIOMAS.filter { Modelos.listo(it.codigo) }.forEach(oido::preparar)
-        if (Modelos.listo(Modelos.TRADUCCION)) IDIOMAS.forEach { traductor(it).translate("ok") }
+        if (Modelos.listo(Modelos.TRADUCCION)) IDIOMAS.forEach { Traduccion.traducir("ok", it) }
     }
 
     // ---------- conversación
@@ -133,16 +130,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun traductor(de: Idioma): Translator = traductores.getOrPut(de.codigo) {
-        val a = if (de === ES) EN else ES
-        Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(de.codigo).setTargetLanguage(a.codigo).build())
-    }
-
     private fun traducir(l: Lado, texto: String) {
         val t = texto.trim(); if (t.isEmpty()) return
         l.aviso.text = "…"
         val inicio = System.currentTimeMillis()
-        traductor(l.idioma).translate(t).addOnSuccessListener { r ->
+        Traduccion.traducir(t, l.idioma).addOnSuccessListener { r ->
             if (isDestroyed) return@addOnSuccessListener
             Log.i(DIARIO, "traducido en ${System.currentTimeMillis() - inicio} ms: $t => $r")
             l.aviso.text = ""; l.otro.aviso.text = ""
@@ -260,7 +252,8 @@ class MainActivity : Activity() {
     }
 
     private fun pedirRespaldo() {
-        try { @Suppress("DEPRECATION") startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), RESPALDO) }
+        try { @Suppress("DEPRECATION") startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download/Traductor JAT")), RESPALDO) }
         catch (e: Exception) { Toast.makeText(this, "No pude abrir tus archivos", Toast.LENGTH_LONG).show() }
     }
     @Deprecated("Respaldo")
@@ -325,7 +318,7 @@ class MainActivity : Activity() {
     override fun onBackPressed() { if (encima != null) cerrar() else @Suppress("DEPRECATION") super.onBackPressed() }
     override fun onStop() { dejarDeOir(); voz.callar(); super.onStop() }
     override fun onTrimMemory(n: Int) { super.onTrimMemory(n); if (n >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) oido.soltarMemoria() }
-    override fun onDestroy() { main.removeCallbacksAndMessages(null); oido.cerrar(); voz.cerrar(); traductores.values.forEach { it.close() }; super.onDestroy() }
+    override fun onDestroy() { main.removeCallbacksAndMessages(null); oido.cerrar(); voz.cerrar(); super.onDestroy() }
 
     private companion object {
         const val VERDE = 0xFF0B6E69.toInt()
