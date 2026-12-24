@@ -1,0 +1,341 @@
+package ec.jat.traductor
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlertDialog
+import android.app.Dialog
+import android.content.ComponentCallbacks2
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.speech.tts.TextToSpeech
+import android.text.InputType
+import android.util.Log
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import com.google.mlkit.nl.translate.Translation
+import com.google.mlkit.nl.translate.Translator
+import com.google.mlkit.nl.translate.TranslatorOptions
+import ec.jat.traductor.Modelos.Paso
+import ec.jat.traductor.Vistas.Companion.BLANCO
+import ec.jat.traductor.Vistas.Companion.JUSTO
+import ec.jat.traductor.Vistas.Companion.LLENO
+
+/** Dos personas frente a frente: abajo yo (español), arriba el invitado (inglés, con su lado girado). */
+class MainActivity : Activity() {
+    /** Un lado de la mesa. */
+    private inner class Lado(val yo: Boolean, val idioma: Idioma, val color: Int) {
+        val lista = v.columna()
+        val rollo = ScrollView(this@MainActivity).apply { addView(lista); isFillViewport = true }
+        val aviso = v.texto("", 19f, v.suave)
+        val hablar: Button = v.boton("🎤 ${idioma.t.hablar}", 26f, color) { tocarHablar(this) }
+        val vista = v.columna().apply {
+            background = v.caja(v.panel); setPadding(v.d(12), v.d(8), v.d(12), v.d(10))
+            addView(v.texto("${idioma.t.quien} · ${idioma.nombre}", 16f, if (yo) VERDE_LETRA else ROJO_LETRA, true))
+            addView(rollo, v.medidas(LLENO, 0, 1f))
+            addView(aviso)
+            addView(v.fila().apply {
+                addView(hablar, v.medidas(0, v.d(84), 1f).apply { rightMargin = v.d(8) })
+                addView(v.boton("✏️", 32f, v.gris, v.tinta) { escribir(this@Lado) }.apply { contentDescription = idioma.t.escribir }, v.medidas(v.d(84), v.d(84)))
+            })
+        }
+        val otro get() = if (yo) invitado else mio
+    }
+
+    private lateinit var v: Vistas
+    private lateinit var datos: Datos
+    private lateinit var oido: Oido
+    private lateinit var voz: Voz
+    private lateinit var mio: Lado
+    private lateinit var invitado: Lado
+    private lateinit var raiz: FrameLayout
+    private lateinit var bVoz: Button
+    private var encima: View? = null                 // pantalla abierta sobre la conversación
+    private var oyendo: Lado? = null
+    private var quiereHablar: Lado? = null           // a quién escuchar cuando den el permiso
+    private val main = Handler(Looper.getMainLooper())
+    private val traductores = HashMap<String, Translator>()
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        v = Vistas(this); datos = Datos(applicationContext); oido = Oido(applicationContext)
+        voz = Voz(this) { runOnUiThread { pintarModelos?.invoke() } }
+        mio = Lado(true, ES, VERDE); invitado = Lado(false, EN, ROJO)
+        bVoz = v.boton("", 18f, v.gris, v.tinta) { datos.cambiar(datos.ajustes.copy(voz = !datos.ajustes.voz)); voz.callar(); pintar() }
+        val barra = v.fila().apply {
+            addView(v.boton("🔃 Girar", 18f, v.gris, v.tinta) { datos.cambiar(datos.ajustes.copy(girar = !datos.ajustes.girar)); pintar() }, v.medidas(0, v.d(58), 1f))
+            addView(bVoz, v.medidas(0, v.d(58), 1.15f).apply { leftMargin = v.d(8); rightMargin = v.d(8) })
+            addView(v.boton("☰ Más", 18f, v.gris, v.tinta) { menu() }, v.medidas(0, v.d(58), 1f))
+        }
+        val mesa = v.columna().apply {
+            setPadding(v.d(8), v.d(8), v.d(8), v.d(8))
+            addView(invitado.vista, v.medidas(LLENO, 0, 1f))
+            addView(barra, v.medidas(LLENO, JUSTO).apply { topMargin = v.d(8); bottomMargin = v.d(4) })
+            addView(v.texto("Traducido por Google · sin internet", 13f, v.suave).apply { gravity = Gravity.CENTER }, v.medidas(LLENO, JUSTO).apply { bottomMargin = v.d(4) })
+            addView(mio.vista, v.medidas(LLENO, 0, 1f))
+        }
+        raiz = FrameLayout(this).apply { setBackgroundColor(v.fondo); fitsSystemWindows = true; addView(mesa) }
+        @Suppress("DEPRECATION")
+        if (!v.noche) { window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR }
+        window.statusBarColor = v.fondo; window.navigationBarColor = v.fondo
+        setContentView(raiz)
+        pintar()
+        Modelos.revisar(this) {
+            if (isDestroyed) return@revisar
+            if (Modelos.completo) calentar() else guardado()
+        }
+        if (Modelos.hayWifi(this)) Actualizador.buscar(this, true)
+    }
+
+    /** Abre los modelos antes de que hagan falta, para que la primera frase no demore. */
+    private fun calentar() {
+        IDIOMAS.filter { Modelos.listo(it.codigo) }.forEach(oido::preparar)
+        if (Modelos.listo(Modelos.TRADUCCION)) IDIOMAS.forEach { traductor(it).translate("ok") }
+    }
+
+    // ---------- conversación
+    private fun pintar() {
+        val a = datos.ajustes
+        bVoz.text = if (a.voz) "🔊 Voz: SÍ" else "🔇 Voz: NO"
+        invitado.vista.rotation = if (a.girar) 180f else 0f
+        for (l in listOf(mio, invitado)) {
+            l.lista.removeAllViews()
+            val ver = datos.frases.takeLast(VISIBLES)
+            if (ver.isEmpty()) l.lista.addView(v.texto(l.idioma.t.vacio, 22f, v.suave))
+            ver.forEach { l.lista.addView(burbuja(l, it)) }
+            l.rollo.post { l.rollo.fullScroll(View.FOCUS_DOWN) }
+        }
+    }
+
+    private fun burbuja(l: Lado, f: Frase): View {
+        val propia = f.yo == l.yo
+        if (propia) return v.texto(f.dicho, 19f, v.suave).apply { gravity = Gravity.END; setPadding(v.d(40), v.d(6), 0, v.d(6)) }
+        return v.columna().apply {
+            setPadding(0, v.d(6), 0, v.d(8)); contentDescription = f.traducido
+            addView(v.texto(f.traducido, LETRAS[datos.ajustes.letra], v.tinta, true))
+            addView(v.texto(f.dicho, 15f, v.suave))
+            setOnClickListener { enGrande(f, l) }
+        }
+    }
+
+    private fun traductor(de: Idioma) = traductores.getOrPut(de.codigo) {
+        val a = if (de === ES) EN else ES
+        Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(de.codigo).setTargetLanguage(a.codigo).build())
+    }
+
+    private fun traducir(l: Lado, texto: String) {
+        val t = texto.trim(); if (t.isEmpty()) return
+        l.aviso.text = "…"
+        val inicio = System.currentTimeMillis()
+        traductor(l.idioma).translate(t).addOnSuccessListener { r ->
+            if (isDestroyed) return@addOnSuccessListener
+            Log.i(DIARIO, "traducido en ${System.currentTimeMillis() - inicio} ms: $t => $r")
+            l.aviso.text = ""; l.otro.aviso.text = ""
+            datos.agregar(Frase(l.yo, t, r, System.currentTimeMillis())); pintar()
+            if (datos.ajustes.voz) leer(r, l.otro)
+        }.addOnFailureListener { Log.w(DIARIO, "traducir", it); if (!isDestroyed) l.aviso.text = l.idioma.t.falla }
+    }
+
+    private fun leer(t: String, para: Lado) {
+        if (!voz.decir(t, para.idioma, datos.ajustes.lento)) para.otro.aviso.text = para.otro.idioma.t.sinVoz
+    }
+
+    // ---------- hablar
+    private fun tocarHablar(l: Lado) {
+        if (oyendo === l) { oido.terminar(); return }
+        dejarDeOir()
+        when {
+            !Modelos.listo(l.idioma.codigo) -> l.aviso.text = l.idioma.t.sinModelo
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED -> {
+                quiereHablar = l; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PERMISO)
+            }
+            else -> oir(l)
+        }
+    }
+
+    private fun oir(l: Lado) {
+        voz.callar()                                  // para que no se oiga a sí misma
+        oyendo = l; l.aviso.text = ""; l.hablar.text = l.idioma.t.espera; v.pintar(l.hablar, OYENDO)
+        oido.escuchar(l.idioma, object : Oido.Oyente {
+            override fun listo() { l.hablar.text = "⏹ ${l.idioma.t.oyendo}" }
+            override fun parcial(t: String) { l.aviso.text = t }
+            override fun fin(t: String) { soltar(l); if (t.isEmpty()) l.aviso.text = l.idioma.t.nada else traducir(l, t) }
+            override fun falla(e: Exception) { soltar(l); l.aviso.text = l.idioma.t.sinMicro }
+        })
+    }
+
+    private fun soltar(l: Lado) { oyendo = null; l.hablar.text = "🎤 ${l.idioma.t.hablar}"; v.pintar(l.hablar, l.color) }
+    private fun dejarDeOir() { oyendo?.let { oido.cancelar(); it.aviso.text = ""; soltar(it) } }
+
+    override fun onRequestPermissionsResult(q: Int, p: Array<out String>, r: IntArray) {
+        val l = quiereHablar ?: return
+        quiereHablar = null
+        if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) return oir(l)
+        l.aviso.text = l.idioma.t.sinMicro
+        if (!shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) AlertDialog.Builder(this)
+            .setTitle("Falta el permiso del micrófono")
+            .setMessage("Toca Abrir ajustes, luego Permisos, luego Micrófono, y elige Permitir.\n\nSin ese permiso puedes escribir.")
+            .setPositiveButton("Abrir ajustes") { _, _ -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+            .setNegativeButton("Escribir") { _, _ -> escribir(l) }.show()
+    }
+
+    // ---------- escribir
+    private fun escribir(l: Lado) {
+        dejarDeOir()
+        val caja = EditText(this).apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 28f); minLines = 2; maxLines = 5; gravity = Gravity.TOP
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            contentDescription = l.idioma.t.escribir
+        }
+        val marco = FrameLayout(this).apply { setPadding(v.d(18), v.d(10), v.d(18), 0); addView(caja) }
+        val dialogo = AlertDialog.Builder(this).setTitle("${l.idioma.t.escribir} · ${l.idioma.nombre}").setView(marco)
+            .setPositiveButton(l.idioma.t.traducir) { _, _ -> traducir(l, caja.text.toString()) }
+            .setNegativeButton(l.idioma.t.cancelar, null).create()
+        dialogo.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        dialogo.show(); caja.requestFocus()
+        for (q in listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE)) dialogo.getButton(q).setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22f)
+    }
+
+    // ---------- la traducción en toda la pantalla, para mostrarla o leerla de lejos
+    private fun enGrande(f: Frase, l: Lado) {
+        val dialogo = Dialog(this, android.R.style.Theme_DeviceDefault_NoActionBar_Fullscreen)
+        val grande = v.texto(f.traducido, 60f, v.tinta, true).apply {
+            gravity = Gravity.CENTER; setAutoSizeTextTypeUniformWithConfiguration(24, 72, 2, TypedValue.COMPLEX_UNIT_DIP)
+            rotation = if (!l.yo && datos.ajustes.girar) 180f else 0f
+        }
+        val ingles = !l.yo
+        dialogo.setContentView(v.columna().apply {
+            setBackgroundColor(v.panel); setPadding(v.d(16), v.d(16), v.d(16), v.d(16))
+            addView(grande, v.medidas(LLENO, 0, 1f))
+            addView(v.fila().apply {
+                addView(v.boton(if (ingles) "🔊 Repeat" else "🔊 Repetir", 22f, l.color) { leer(f.traducido, l) }, v.medidas(0, v.d(76), 1f))
+                addView(v.boton("🔃", 28f, v.gris, v.tinta) { grande.rotation = if (grande.rotation == 0f) 180f else 0f }.apply { contentDescription = "Girar la letra" }, v.medidas(v.d(76), v.d(76)).apply { leftMargin = v.d(8); rightMargin = v.d(8) })
+                addView(v.boton(if (ingles) "✖ Close" else "✖ Cerrar", 22f, v.gris, v.tinta) { dialogo.dismiss() }, v.medidas(0, v.d(76), 1f))
+            })
+        })
+        dialogo.show()
+    }
+
+    // ---------- pantallas encima de la conversación
+    private fun abrir(titulo: String, llenar: LinearLayout.() -> Unit) {
+        cerrar(); dejarDeOir()
+        val c = v.columna().apply { setPadding(v.d(16), v.d(16), v.d(16), v.d(16)); addView(v.texto(titulo, 28f, negrita = true)); llenar() }
+        encima = ScrollView(this).apply { setBackgroundColor(v.fondo); isClickable = true; addView(c) }.also { raiz.addView(it) }
+    }
+    private fun cerrar() { encima?.let(raiz::removeView); encima = null; pintarModelos = null; main.removeCallbacks(reloj) }
+    private fun LinearLayout.grande(t: String, color: Int = v.gris, letra: Int = v.tinta, al: () -> Unit) =
+        v.boton(t, 22f, color, letra, al).also { addView(it, v.medidas(LLENO, JUSTO).apply { topMargin = v.d(12) }); it.minHeight = v.d(70) }
+
+    private fun menu() = abrir("Más opciones") {
+        val a = datos.ajustes
+        grande("🔤 Letra: ${listOf("grande", "más grande", "gigante")[a.letra]}") { datos.cambiar(a.copy(letra = (a.letra + 1) % 3)); pintar(); menu() }
+        grande(if (a.lento) "🐢 Lee despacio: SÍ" else "🐢 Lee despacio: NO") { datos.cambiar(a.copy(lento = !a.lento)); menu() }
+        grande("📦 Lo guardado en el celular") { guardado() }
+        grande("🔄 Buscar actualización") { Actualizador.buscar(this@MainActivity, false) }
+        grande("📂 Recuperar mi respaldo") { pedirRespaldo() }
+        grande("🗑 Borrar la conversación") { confirmarBorrar() }
+        grande("⬅ Volver a conversar", VERDE, BLANCO) { cerrar() }
+        addView(v.texto("Todo se guarda en Descargas, carpeta Traductor JAT.\n\nTraducido por Google (ML Kit), dentro del celular. Oído: Vosk, libre.\nVersión 1.0.${Actualizador.versionActual(this@MainActivity)}", 16f, v.suave).apply { setPadding(0, v.d(16), 0, v.d(16)) })
+        addView(v.firma())
+    }
+
+    private fun confirmarBorrar() {
+        AlertDialog.Builder(this).setTitle("¿Borrar la conversación?").setMessage("También se borra del respaldo de esta app.")
+            .setPositiveButton("Borrar") { _, _ -> datos.borrar(); pintar(); cerrar() }.setNegativeButton("No", null).show()
+    }
+
+    private fun pedirRespaldo() {
+        try { @Suppress("DEPRECATION") startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), RESPALDO) }
+        catch (e: Exception) { Toast.makeText(this, "No pude abrir tus archivos", Toast.LENGTH_LONG).show() }
+    }
+    @Deprecated("Respaldo")
+    override fun onActivityResult(q: Int, r: Int, i: Intent?) {
+        val u = i?.data; if (q != RESPALDO || r != RESULT_OK || u == null) return
+        val n = datos.recuperar(u)
+        AlertDialog.Builder(this).setTitle(if (n == null) "Ese archivo no es un respaldo del Traductor" else "✅ Respaldo recuperado: $n frases").setPositiveButton("OK", null).show()
+        if (n != null) { pintar(); cerrar() }
+    }
+
+    // ---------- lo guardado en el celular (la primera vez se baja aquí)
+    private var pintarModelos: (() -> Unit)? = null
+    private val reloj = object : Runnable { override fun run() { pintarModelos?.invoke(); main.postDelayed(this, 500) } }
+
+    private fun guardado() = abrir("Lo guardado en tu celular") {
+        addView(v.texto("Se baja una sola vez, por WiFi. Después el Traductor funciona sin internet.", 20f, v.suave).apply { setPadding(0, v.d(8), 0, v.d(8)) })
+        fun renglon() = v.texto("", 21f).also { it.background = v.caja(v.panel, 14); it.setPadding(v.d(14), v.d(12), v.d(14), v.d(12)); addView(it, v.medidas(LLENO, JUSTO).apply { topMargin = v.d(8) }) }
+        val filas = listOf(Triple(Modelos.TRADUCCION, "Traducción español e inglés", "unos 30 MB")) + IDIOMAS.map { Triple(it.codigo, "Entender voz en ${if (it === ES) "español" else "inglés"}", "${it.bytes / 1_000_000} MB") }
+        val vistas = filas.map { it to renglon() }
+        val leer = IDIOMAS.map { it to renglon() }
+        val aviso = v.texto("", 20f, ROJO_LETRA, true).apply { setPadding(0, v.d(10), 0, 0) }; addView(aviso)
+        val bajar = grande("", VERDE, BLANCO) { bajarModelos() }
+        val instalar = grande("🗣 Bajar voces para leer en alto") { instalarVoces() }
+        val seguir = grande("", v.gris, v.tinta) { calentar(); cerrar() }
+        addView(v.firma(), v.medidas(LLENO, JUSTO).apply { topMargin = v.d(18) })
+        var eraCompleto = Modelos.completo
+        pintarModelos = fun() {
+            for ((f, w) in vistas) w.text = when (Modelos.paso(f.first)) {
+                Paso.LISTO -> "✅ ${f.second}"
+                Paso.BAJANDO -> "⏳ ${f.second}\nBajando${if (f.first == Modelos.TRADUCCION) "…" else " ${Modelos.porcentaje} %"} (${f.third})"
+                Paso.GUARDANDO -> "⏳ ${f.second}\nGuardando…"
+                Paso.FALTA -> "⬜ ${f.second}\nFalta (${f.third})"
+            }
+            for ((i, w) in leer) w.text = (if (voz.hay(i)) "✅ " else "⚠️ ") + "Leer en alto en ${if (i === ES) "español" else "inglés"}" + if (voz.hay(i)) "" else "\nFalta en tu celular. La traducción sale escrita."
+            aviso.text = Modelos.problema ?: ""; aviso.visibility = if (Modelos.problema == null) View.GONE else View.VISIBLE
+            val c = Modelos.completo
+            bajar.visibility = if (c) View.GONE else View.VISIBLE
+            bajar.isEnabled = !Modelos.trabajando
+            bajar.text = if (Modelos.trabajando) "Bajando… no cierres la app" else "⬇ Bajar por WiFi (${faltan()} MB)"
+            instalar.visibility = if (leer.all { voz.hay(it.first) }) View.GONE else View.VISIBLE
+            seguir.visibility = if (Modelos.listo(Modelos.TRADUCCION)) View.VISIBLE else View.GONE
+            seguir.text = if (c) "✅ Empezar a conversar" else "✏️ Usar ya, escribiendo"
+            if (c && !eraCompleto) v.pintar(seguir, VERDE).also { seguir.setTextColor(BLANCO); eraCompleto = true; calentar() }
+        }
+        main.post(reloj)
+    }
+    private fun faltan() = (if (Modelos.listo(Modelos.TRADUCCION)) 0 else 30) + IDIOMAS.filter { !Modelos.listo(it.codigo) }.sumOf { it.bytes / 1_000_000 }
+
+    private fun bajarModelos() {
+        if (Modelos.hayWifi(this)) return Modelos.bajar(this)
+        AlertDialog.Builder(this).setTitle("Conéctate a WiFi").setMessage("Esto se baja solo por WiFi. No uso tus datos móviles.")
+            .setPositiveButton("Abrir WiFi") { _, _ -> startActivity(Intent(Settings.ACTION_WIFI_SETTINGS)) }.setNegativeButton("Después", null).show()
+    }
+
+    private fun instalarVoces() {
+        try { startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
+        catch (e: Exception) { Toast.makeText(this, "Busca en Ajustes: Salida de texto a voz", Toast.LENGTH_LONG).show() }
+    }
+
+    // ---------- vida de la app
+    @Deprecated("Volver")
+    override fun onBackPressed() { if (encima != null) cerrar() else @Suppress("DEPRECATION") super.onBackPressed() }
+    override fun onStop() { dejarDeOir(); voz.callar(); super.onStop() }
+    override fun onTrimMemory(n: Int) { super.onTrimMemory(n); if (n >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) oido.soltarMemoria() }
+    override fun onDestroy() { main.removeCallbacksAndMessages(null); oido.cerrar(); voz.cerrar(); traductores.values.forEach { it.close() }; super.onDestroy() }
+
+    private companion object {
+        const val VERDE = 0xFF0B6E69.toInt()
+        const val ROJO = 0xFFB4472C.toInt()
+        const val OYENDO = 0xFFC01818.toInt()
+        const val VERDE_LETRA = 0xFF17958E.toInt()
+        const val ROJO_LETRA = 0xFFD0593B.toInt()
+        const val PERMISO = 1
+        const val RESPALDO = 2
+        const val VISIBLES = 40
+        val LETRAS = floatArrayOf(28f, 36f, 46f)
+    }
+}

@@ -1,5 +1,5 @@
 name: Modelos de voz
-on: { push: { branches: [ traductor-android ], paths: [ .github/workflows/explorar.yml ] } }
+on: { workflow_dispatch: }      # solo a mano: ya están publicados en Releases "modelos-voz"
 permissions: { contents: write }
 jobs:
   modelos:
