@@ -1,0 +1,125 @@
+--- francés
+OK  francés: baja por WiFi (24 s)
+OK  español → francés: L'hôpital est près de la gare.
+OK  francés → español: «Le train part demain matin.» → «El tren sale mañana por la mañana.»
+OK  usa la frase revisada: Je suis perdu.
+      dura 6.000000 s; paró a los 9000 ms; última palabra 6900, último sonido 5400
+   persona real, 87%: «Il n'avait pas non plus le pouvoir de déroger aux lois fiscales ni à celles sur les droits de douane entre les États.» → oyó «n'avez pas non plus le pouvoir de déroger aux fiscale y a sept sur les droits de douane entre les états» → «Tampoco tiene el poder de derogar el impuesto sobre los siete en los derechos de aduana entre los Estados.»
+      dura 6.600000 s; paró a los 8300 ms; última palabra 6200, último sonido 5700
+   persona real, 100%: «Les Espagnols ont inauguré la période de la colonisation, laquelle a duré trois siècles.» → oyó «les espagnols ont inauguré la période de la colonisation laquelle a duré trois siècles» → «Los españoles inauguraron el período de colonización que duró tres siglos.»
+      dura 6.900000 s; paró a los 8500 ms; última palabra 6400, último sonido 6200
+   persona real, 95%: «Noël est l'une des fêtes les plus importantes de la chrétienté, elle célèbre la naissance de Jésus.» → oyó «noël est l'une des fêtes les plus importants de la chrétienté elle s'élève en la naissance de jésus» → «La Navidad es una de las partes más importantes en la cristiandad que se eleva en el nacimiento de Jesús.»
+      dura 7.380000 s; paró a los 10000 ms; última palabra 7900, último sonido 7000
+   persona real, 87%: «Sur les routes glacées et enneigées, le frottement est faible et vous ne pouvez pas conduire comme si vous étiez sur l'asphalte nu.» → oyó «sur les routes classé enneigés le frottement est faible et vous ne pouvez paraît conduire quand vous étiez sur l'asphalte nu» → «En las rutas clasificadas nevadas, la fricción es baja y no puede parecer que conducirá cuando estaba en el asfalto desnudo.»
+OK  entiende a personas reales en fr: parecido 92% en 4 frases
+ocupa todo: 211 MB
+--- italiano
+OK  italiano: baja por WiFi (9 s)
+OK  español → italiano: L'ospedale è vicino alla stazione.
+OK  italiano → español: «Il treno parte domani mattina.» → «El tren sale mañana por la mañana.»
+OK  usa la frase revisada: Mi sono perso.
+      dura 10.380000 s; paró a los 4700 ms; última palabra 2600, último sonido 2600
+   persona real, 33%: «Nel giro di due ore sono esplose altre tre bombe nelle vicinanze degli edifici governativi.» → oyó «nel giro di due ore» → «Dentro de dos horas.»
+      dura 7.500000 s; paró a los 9000 ms; última palabra 6900, último sonido 6600
+   persona real, 100%: «Non appena usciti dalla corrente, tornare a nuoto non risulterà più difficile del normale.» → oyó «non appena usciti dalla corrente tornare a nuoto non risulterà più difficile del normale» → «Tan pronto como salga del retorno actual a la natación, ya no será difícil de lo normal.»
+      dura 7.920000 s; paró a los 8700 ms; última palabra 6200, último sonido 6600
+   persona real, 100%: «Nel giro di due ore sono esplose altre tre bombe nelle vicinanze degli edifici governativi.» → oyó «nel giro di due ore sono esplose altre tre bombe nelle vicinanze degli edifici governativi» → «Dentro de las dos horas, otras tres bombas explotaron cerca de los edificios del gobierno.»
+      dura 8.460000 s; paró a los 9700 ms; última palabra 7600, último sonido 7300
+   persona real, 100%: «Tutti sanno che l'Argentina vanta una delle migliori squadre e i migliori giocatori di polo al mondo.» → oyó «tutti sanno che l'argentina vanta una delle migliori squadre e i migliori giocatori di polo al mondo» → «Todo el mundo sabe que Argentina cuenta con uno de los mejores equipos y los mejores jugadores de polos del mundo.»
+OK  entiende a personas reales en it: parecido 83% en 4 frases
+ocupa todo: 340 MB
+OK  quitar un idioma libera su espacio
+--- alemán
+OK  alemán: baja por WiFi (9 s)
+OK  español → alemán: Das Krankenhaus ist in der Nähe der Station.
+OK  alemán → español: «Der Zug fährt morgen früh ab.» → «El tren se une mañana por la mañana.»
+OK  usa la frase revisada: Ich habe mich verlaufen.
+      dura 5.280000 s; paró a los 4900 ms; última palabra 2800, último sonido 2500
+   persona real, 56%: «Manche Festivals haben spezielle Campingbereiche für Familien mit kleinen Kindern.» → oyó «manche festival haben spezielle» → «Algunos festivales tienen especial.»
+      dura 5.400000 s; paró a los 6900 ms; última palabra 4800, último sonido 4400
+   persona real, 94%: «Das erschien mir nicht sinnvoll; es war ganz gewiss nicht fair.» → oyó «das ich ihn mir nicht sinnvoll es war ganz gewiss nicht fair» → «No tengo sentido para mí, ciertamente no fue justo.»
+      dura 5.400000 s; paró a los 7300 ms; última palabra 5200, último sonido 4900
+   persona real, 100%: «Drei weitere Bomben detonierten binnen zwei Stunden unweit von Regierungsgebäuden.» → oyó «drei weitere bomben detonierten binnen zwei stunden unweit von regierungsgebäuden» → «Otras tres bombas detonadas en dos horas cerca de los edificios del gobierno.»
+      dura 5.880000 s; paró a los 8800 ms; última palabra 6700, último sonido 5200
+   persona real, 89%: «Das größte Turnier des Jahres findet im Dezember auf Las Cañitas Polofeldern statt.» → oyó «das größte turnier des jahres findet im dezember flaska nie das apollo wäldern statt» → «El torneo más grande del año nunca se llevará a cabo en diciembre Flaska los Bosques Apollo.»
+OK  entiende a personas reales en de: parecido 85% en 4 frases
+ocupa todo: 379 MB
+--- portugués
+OK  portugués: baja por WiFi (7 s)
+OK  español → portugués: O hospital está perto da estação.
+OK  portugués → español: «O trem sai amanhã de manhã.» → «El tren sale mañana por la mañana.»
+OK  usa la frase revisada: Estou perdido.
+      dura 6.660000 s; paró a los 8500 ms; última palabra 6400, último sonido 4900
+   persona real, 80%: «Então, Lakkha Singh tomou a frente para cantar os bhajans.» → oyó «então laca assim tomou a frente para cantar os baixo» → «Luego, Lacado, así tomó la parte delantera para cantar el bajo.»
+      dura 7.440000 s; paró a los 8500 ms; última palabra 6400, último sonido 6000
+   persona real, 99%: «No começo, as vestimentas foram muito influenciadas pela cultura bizantina na região leste.» → oyó «no começo as vestimentas foram muito influenciada pela cultura bizantina na região leste» → «Al principio, las prendas estaban muy influenciadas por la cultura bizantina en la región oriental.»
+      dura 8.520000 s; paró a los 9700 ms; última palabra 7600, último sonido 7200
+   persona real, 88%: «O Amazonas também é o rio mais largo da Terra, às vezes com quase 10 km de largura.» → oyó «o amazonas também é o rio mais largo da terra às vezes com quase dez quilômetros de largura» → «Las Amazonas también son el río más amplio de la Tierra a veces con casi diez millas de ancho.»
+      dura 9.000000 s; paró a los 9900 ms; última palabra 7800, último sonido 7500
+   persona real, 97%: «A maioria dos distritos é servida por micro-ônibus costeiros japoneses, que são confortáveis e resistentes.» → oyó «a maioria dos distritos é servida por micro ônibus conselheiros japoneses que são confortáveis e resistentes» → «La mayoría de los distritos son atendidos por los asesores japoneses de micro autobuses que son cómodos y resistentes.»
+OK  entiende a personas reales en pt: parecido 91% en 4 frases
+ocupa todo: 389 MB
+--- ruso
+OK  ruso: baja por WiFi (9 s)
+OK  español → ruso: Больница находится недалеко от станции.
+OK  ruso → español: «Поезд отправляется завтра утром.» → «El tren sale mañana por la mañana.»
+OK  usa la frase revisada: Я заблудился.
+      dura 8.160000 s; paró a los 5200 ms; última palabra 3100, último sonido 2800
+   persona real, 38%: «На ледяной и снежной дороге трение низкое, и вы не сможете вести машину так же, как на обычном асфальте.» → oyó «на ледяной снежные дороге» → «En la carretera de nieve de hielo.»
+      dura 4.800000 s; paró a los 7300 ms; última palabra 5200, último sonido 4400
+   persona real, 92%: «О первых случаях заболевания в этом сезоне было сообщено в июле.» → oyó «а первых случаев заболевания в этом сезоне было сообщено в июля» → «Y los primeros casos de la enfermedad esta temporada se informaron en julio.»
+      dura 6.240000 s; paró a los 7100 ms; última palabra 5000, último sonido 5000
+   persona real, 98%: «Еще три бомбы взорвались возле правительственных зданий в течение двух часов.» → oyó «ещё три бомбы взорвались возле правительственных зданий в течение двух часов» → «Tres bombas más explotaron cerca de edificios gubernamentales en dos horas.»
+      dura 7.080000 s; paró a los 8100 ms; última palabra 6000, último sonido 5600
+   persona real, 97%: «Как только вы выйдете из течения, плыть обратно будет не труднее, чем обычно.» → oyó «как только вы выйдите из течение плыть обратно будет не труднее чем обычно» → «¿Tan pronto como abandone el flujo, no será más difícil de lo habitual?»
+OK  entiende a personas reales en ru: parecido 81% en 4 frases
+ocupa todo: 426 MB
+--- chino
+OK  chino: baja por WiFi (9 s)
+OK  español → chino: 医院靠近车站。
+OK  chino → español: «火车明天早上出发。» → «El tren comienza mañana por la mañana.»
+OK  usa la frase revisada: 我迷路了。
+      dura 5.580000 s; paró a los 6100 ms; última palabra 4000, último sonido 3700
+   persona real, 77%: «他称，他制作了一个 WiFi 门铃。» → oyó «他 称 他 制作 了 一个 外拍 门铃» → «Lo llamó para hacer un timbre externo.»
+      dura 12.900000 s; paró a los 9500 ms; última palabra 7400, último sonido 7000
+   persona real, 33%: «“他在 2000 年制作的第 1000 张邮票取材自大卫·克洛克·埃伦斯特拉尔的名画《瑞典国王的伟大功绩》，并因此入选《吉尼斯世界纪录大全》。”» → oyó «他 在 两千年 制作 的 第一 签章 邮票 取材 于 但 为 可 作 可 艾伦 斯特 而» → «Su primer sello de firma hecho en dos mil años se toma, pero puede ser un Allen.»
+      dura 7.440000 s; paró a los 10200 ms; última palabra 8100, último sonido 6700
+   persona real, 85%: «因为远离大陆，哺乳动物无法长途跋涉而来，使得巨龟成为科隆群岛主要的食草动物。» → oyó «因为 远离 大陆 哺乳动物 无法 长途跋涉 而来 是 的 聚会 成为 克隆 群岛 主 主要 的 食草动物» → «Debido a que lejos de los mamíferos continentales no pueden viajar largas distancias, es una parte para convertirse en la principal herbívora del clon de las islas.»
+      dura 7.560000 s; paró a los 9000 ms; última palabra 6900, último sonido 5900
+   persona real, 80%: «亚马逊河也是地球上最宽的河流，有些河段的宽度可达6英里。» → oyó «亚马逊 和 也是 地球 上 最 宽 的 河流 有些 和 的 宽度 柯达 六 里» → «Amazonas y el río más amplio de la tierra y el ancho Kodaka.»
+OK  entiende a personas reales en zh: parecido 69% en 4 frases
+ocupa todo: 483 MB
+--- japonés
+OK  japonés: baja por WiFi (11 s)
+OK  español → japonés: 病院は駅の近くにあります。
+OK  japonés → español: «電車は明日の朝に出発します。» → «Los trenes se irán mañana por la mañana.»
+OK  usa la frase revisada: 道に迷いました。
+      dura 7.980000 s; paró a los 8800 ms; última palabra 6700, último sonido 5500
+   persona real, 87%: «興味をそそられる村を30分ほど散策するのは価値があります。» → oyó «興味 を そそら れる 村 を 三十 分 ほど 散策 する の は 私 が あり ます» → «Tengo unos 30 minutos para explorar el pueblo que puede estar interesado.»
+      dura 9.120000 s; paró a los 9300 ms; última palabra 7200, último sonido 6800
+   persona real, 77%: «その後2時間のうちに、さらに3つの爆弾が官庁施設の付近で爆発しました。» → oyó «その 後 に 時間 の 中 に さあ 二 三 つ の 爆弾 が 浣腸 施設 の 付近 で 爆発 し まし た» → «Después de eso, dos tres bombas fueron explotadas cerca de la instalación de Enema.»
+      dura 9.240000 s; paró a los 10500 ms; última palabra 6900, último sonido 9300
+   persona real, 90%: «車の衝突時には３人が家の中にいましたが、怪我人はいませんでした。» → oyó «車 の 衝突 時 に は 三 人 が 家 の 中 に い まし た が けが 人 は い ませ ん でし た» → «En el momento de una colisión de automóvil, no había tres personas en la casa.»
+      dura 9.600000 s; paró a los 11700 ms; última palabra 8400, último sonido 9600
+   persona real, 89%: «自然主義者や哲学者たちは、古典書、特にラテン語で書かれた聖書に注目していました。» → oyó «自然 主義 者 や 哲学 者 たち 古典 伝承 特に ラテン 語 で 書か れ た 清酒 に 注目 し て い まし た» → «En particular, nos centramos en el bien escrito en el amor.»
+OK  entiende a personas reales en ja: parecido 86% en 4 frases
+ocupa todo: 551 MB
+--- coreano
+OK  coreano: baja por WiFi (13 s)
+OK  español → coreano: 병원은 역 근처에 있습니다.
+OK  coreano → español: «기차는 내일 아침에 출발합니다.» → «El tren sale mañana por la mañana.»
+OK  usa la frase revisada: 길을 잃었어요.
+      dura 4.680000 s; paró a los 7500 ms; última palabra 5400, último sonido 3900
+   persona real, 82%: «가나안에는 큰 숲이 없었기 때문에 나무가 무척 비쌌다.» → oyó «관화 안에는 큰숲 이 없었 기 때문에 나무가 보석 비쌌 다» → «No había un gran bosque en el mandarín, por lo que los árboles eran joyas.»
+      dura 8.220000 s; paró a los 8191 ms; última palabra 6600, último sonido 5200
+   persona real, 60%: «차가 집에 충돌했을 때 세 명이 안에 있었지만, 그들 중 한 명도 다치지 않았다.» → oyó «자사 직을 충돌 했을 때 [3] 명이 안에 있었지만 그 다» → «Cuando me estrellé con sí mismo [3], estaba en.»
+      dura 7.440000 s; paró a los 8300 ms; última palabra 6200, último sonido 5800
+   persona real, 96%: «그게 저에겐 말이 안 되는 것 같았습니다. 확실히 공평하지 않았어요.» → oyó «그게 제 에겐 말이 안되는 것 같았 습니다 확실히 공평 하지 않았 어요» → «Eso fue porque no podía decir que definitivamente no era justo.»
+      dura 7.800000 s; paró a los 8700 ms; última palabra 6600, último sonido 6300
+   persona real, 93%: «화요일에 베어 쓰러뜨릴 예정이었으나 긴급 법원의 판결로 구조되었다.» → oyó «화요일 에 베어 쓰러트리 예정이었으나 긴급 법원의 판결 로 구조 되었다» → «El martes, estaba programado para una inclinación de osos, pero se estructuró como un juicio de un tribunal de emergencia.»
+OK  entiende a personas reales en ko: parecido 83% en 4 frases
+ocupa todo: 788 MB
+OK  la cámara dice claro que no lee coreano
+memoria: 814 MB
+
+Idiomas: TODO BIEN
