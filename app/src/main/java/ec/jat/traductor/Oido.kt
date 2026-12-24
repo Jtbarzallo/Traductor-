@@ -98,7 +98,10 @@ class Oido(private val ctx: Context) {
         val minimo = AudioRecord.getMinBufferSize(HZ, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val m = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, HZ, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minimo, HZ * 2))
         if (m.state != AudioRecord.STATE_INITIALIZED) { m.release(); throw IllegalStateException("micrófono ocupado") }
-        m.startRecording()
+        try {
+            m.startRecording()
+            check(m.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "micrófono ocupado" }
+        } catch (e: Exception) { m.release(); throw e }
         return object : Sonido {
             override fun leer(b: ByteArray) = m.read(b, 0, b.size)
             override fun close() { try { m.stop() } finally { m.release() } }

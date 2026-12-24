@@ -36,6 +36,8 @@ object Actualizador {
     /** silencioso = true: solo avisa si hay versión nueva (se usa al abrir la app). */
     fun buscar(act: Activity, silencioso: Boolean) {
         if (buscando) return
+        val red = Modelos.red(act)            // solo WiFi, nunca datos móviles
+        if (red == null) { if (!silencioso) aviso(act, "No se pudo buscar", "Conéctate a WiFi. No uso tus datos móviles."); return }
         buscando = true
         if (!silencioso) Toast.makeText(act, "Buscando actualizaciones…", Toast.LENGTH_SHORT).show()
         Thread {
@@ -44,7 +46,7 @@ object Actualizador {
             var notas = ""
             var error: String? = null
             try {
-                val c = URL("https://api.github.com/repos/$REPO/releases?per_page=60").openConnection() as HttpURLConnection
+                val c = red.openConnection(URL("https://api.github.com/repos/$REPO/releases?per_page=60")) as HttpURLConnection
                 c.connectTimeout = 10000; c.readTimeout = 10000
                 c.setRequestProperty("Accept", "application/vnd.github+json")
                 // en el mismo repositorio están los modelos de voz: aquí solo cuentan las versiones traductor-
@@ -62,7 +64,7 @@ object Actualizador {
             val err = error; val link = url; val nv = nueva; val nt = notas
             main.post {
                 buscando = false
-                if (act.isFinishing) return@post
+                if (act.isFinishing || act.isDestroyed) return@post
                 val actual = versionActual(act)
                 when {
                     err != null -> if (!silencioso) aviso(act, "No se pudo buscar", err)
@@ -98,9 +100,9 @@ object Actualizador {
             val dm = act.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
             val id = dm.enqueue(DownloadManager.Request(Uri.parse(url))
                 .setTitle("Traductor JAT (actualización)")
-                .setAllowedOverMetered(false)      // solo WiFi, nunca datos móviles
+                .setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI)      // solo WiFi, nunca datos móviles
                 .setMimeType("application/vnd.android.package-archive")
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setDestinationInExternalFilesDir(act, Environment.DIRECTORY_DOWNLOADS, APK))
             Toast.makeText(act, "Descargando por WiFi…", Toast.LENGTH_LONG).show()
             vigilar(act.applicationContext, dm, id)

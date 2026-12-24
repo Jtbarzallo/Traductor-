@@ -43,7 +43,8 @@ object Modelos {
 
     fun carpeta(ctx: Context, i: Idioma) = File(ctx.noBackupFilesDir, i.archivo)
 
-    private fun red(ctx: Context): Network? {
+    /** La red WiFi, si hay. Todo lo que la app pide a internet sale por aquí. */
+    fun red(ctx: Context): Network? {
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
         @Suppress("DEPRECATION")
         return cm.allNetworks.firstOrNull { n ->

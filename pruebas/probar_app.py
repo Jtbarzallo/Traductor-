@@ -78,6 +78,7 @@ for _ in range(40):
     if 'listo' in sh('touch /sdcard/Download/x && rm /sdcard/Download/x && echo listo'): break
     time.sleep(2)
 time.sleep(5); pantalla(); print(adb('root')); time.sleep(5); adb('wait-for-device')
+sh('settings put global hide_error_dialogs 1')     # el lanzador del simulador se traba solo; nuestras caídas se buscan aparte
 print('voces del celular simulado:', sh('pm list packages | grep -i tts'))
 adb('install', '-r', 'prueba.apk', t=300); adb('logcat', '-c'); adb('logcat', '-G', '8M')
 
@@ -146,13 +147,22 @@ sh('input keyevent 4'); time.sleep(1)
 sh('settings put system font_scale 1.3; cmd uimode night yes'); time.sleep(4); foto('15_oscuro_letra_grande'); ok(halla('🎤 Hablar') and halla('☰ Más'), 'modo oscuro y letra del celular agrandada')
 sh('settings put system font_scale 1.0; cmd uimode night no'); time.sleep(3)
 
+# solo con datos móviles prendidos: la app no puede gastar ni un byte
+cuenta = lambda: int(logs('bytes de internet')[-1].split(': ')[-1])
+red(False, True); cerrar(); abrir(); toca('☰ Más', baja=0); a = cuenta(); toca('Buscar actualización'); time.sleep(2); w = halla('Conéctate a WiFi'); toca('OK'); sh('input keyevent 4'); time.sleep(1)
+r = escribe('Muchas gracias por su ayuda.'); time.sleep(45); toca('☰ Más', baja=0); b = cuenta(); sh('input keyevent 4')
+ok(w and hay_internet() and a == b, f'con datos móviles prendidos no gastó nada: {b - a} bytes en un minuto de uso'); red(False, False, True)
+
 # ---------- 4. respaldo que sobrevive a desinstalar
 r = json.loads(sh(f'cat "{DESC}/respaldo_traductor.json"') or '{}'); n = len(r.get('frases', []))
-ok(n >= 17 and r['lento'] is True, f'respaldo en Descargas: {n} frases y ajustes')
+ok(n >= 19 and r['lento'] is True, f'respaldo en Descargas: {n} frases y ajustes')
 cerrar(); abrir(); ok(halla('Turn left at') or halla('Please wait here'), 'al cerrar y abrir sigue la conversación')
+D = f'/data/data/{P}/files/datos.json'; sh(f'cp {D} /data/local/tmp/d.json'); cerrar(); sh(f'truncate -s 300 {D}'); abrir(); viva()
+ok(halla('🎤 Hablar'), 'con los datos dañados abre igual'); escribe('Hola.'); time.sleep(1); f = sh(f'cat "{DESC}/respaldo_traductor.json"'); ok(f.count('"dicho"') >= n, 'y no pisa el respaldo sano')
+cerrar(); sh(f'cat /data/local/tmp/d.json > {D}'); abrir()
 for s in range(3): sh(f'monkey -p {P} -s {s} --pct-syskeys 0 --pct-appswitch 0 --throttle 40 700', t=200)
 nota('golpes al azar: 2100 toques'); time.sleep(2)
-caida = [l for l in adb('logcat', '-d', '-b', 'crash').splitlines() if P in l]; ok(not caida, 'no se cayó ninguna vez ' + ' '.join(caida[:3]))
+caida = [l for l in adb('logcat', '-d', '-b', 'crash').splitlines() if P in l] + [l for l in adb('logcat', '-d').splitlines() if 'ANR in ' + P in l]; ok(not caida, 'no se cayó ni se trabó ninguna vez ' + ' '.join(caida[:3]))
 sh('input keyevent HOME'); sh(f'cp "{DESC}/respaldo_traductor.json" /data/local/tmp/copia.json')
 adb('uninstall', P); ok('respaldo_traductor.json' in sh(f'ls "{DESC}"'), 'el respaldo sobrevive a desinstalar')
 sh(f'cp /data/local/tmp/copia.json "{DESC}/respaldo_traductor.json"')

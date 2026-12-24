@@ -7,6 +7,7 @@ import android.app.Dialog
 import android.content.ComponentCallbacks2
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.TrafficStats
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -64,13 +65,14 @@ class MainActivity : Activity() {
     private var encima: View? = null                 // pantalla abierta sobre la conversación
     private var oyendo: Lado? = null
     private var quiereHablar: Lado? = null           // a quién escuchar cuando den el permiso
+    private var aLaVista = false
     private val main = Handler(Looper.getMainLooper())
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        v = Vistas(this); datos = Datos(applicationContext); oido = Oido(applicationContext)
+        v = Vistas(this); datos = Datos.de(this); oido = Oido(applicationContext)
         voz = Voz(this) { runOnUiThread { pintarModelos?.invoke() } }
         mio = Lado(true, ES, VERDE); invitado = Lado(false, EN, ROJO)
         bVoz = v.boton("", 18f, v.gris, v.tinta) { datos.cambiar(datos.ajustes.copy(voz = !datos.ajustes.voz)); voz.callar(); pintar() }
@@ -96,7 +98,7 @@ class MainActivity : Activity() {
             if (isDestroyed) return@revisar
             if (Modelos.completo) calentar() else guardado()
         }
-        if (Modelos.hayWifi(this)) Actualizador.buscar(this, true)
+        Actualizador.buscar(this, true)
     }
 
     /** Abre los modelos antes de que hagan falta, para que la primera frase no demore. */
@@ -135,11 +137,11 @@ class MainActivity : Activity() {
         l.aviso.text = "…"
         val inicio = System.currentTimeMillis()
         Traduccion.traducir(t, l.idioma).addOnSuccessListener { r ->
-            if (isDestroyed) return@addOnSuccessListener
             Log.i(DIARIO, "traducido en ${System.currentTimeMillis() - inicio} ms: $t => $r")
-            l.aviso.text = ""; l.otro.aviso.text = ""
-            datos.agregar(Frase(l.yo, t, r, System.currentTimeMillis())); pintar()
-            if (datos.ajustes.voz) leer(r, l.otro)
+            datos.agregar(Frase(l.yo, t, r, System.currentTimeMillis()))
+            if (isDestroyed) return@addOnSuccessListener
+            l.aviso.text = ""; l.otro.aviso.text = ""; pintar()
+            if (datos.ajustes.voz && aLaVista) leer(r, l.otro)
         }.addOnFailureListener { Log.w(DIARIO, "traducir", it); if (!isDestroyed) l.aviso.text = l.idioma.t.falla }
     }
 
@@ -234,6 +236,7 @@ class MainActivity : Activity() {
         v.boton(t, 22f, color, letra, al).also { addView(it, v.medidas(LLENO, JUSTO).apply { topMargin = v.d(12) }); it.minHeight = v.d(70) }
 
     private fun menu(): Unit = abrir("Más opciones") {
+        if (BuildConfig.PRUEBA) android.os.Process.myUid().let { Log.i(DIARIO, "bytes de internet: ${TrafficStats.getUidRxBytes(it) + TrafficStats.getUidTxBytes(it)}") }
         val a = datos.ajustes
         grande("🔤 Letra: ${listOf("grande", "más grande", "gigante")[a.letra]}") { datos.cambiar(a.copy(letra = (a.letra + 1) % 3)); pintar(); menu() }
         grande(if (a.lento) "🐢 Lee despacio: SÍ" else "🐢 Lee despacio: NO") { datos.cambiar(a.copy(lento = !a.lento)); menu() }
@@ -303,12 +306,15 @@ class MainActivity : Activity() {
     private fun faltan() = (if (Modelos.listo(Modelos.TRADUCCION)) 0 else 30) + IDIOMAS.filter { !Modelos.listo(it.codigo) }.sumOf { it.bytes / 1_000_000 }
 
     private fun bajarModelos() {
-        if (Modelos.hayWifi(this)) return Modelos.bajar(this)
+        if (Modelos.hayWifi(this)) Modelos.bajar(this) else pedirWifi()
+    }
+    private fun pedirWifi() {
         AlertDialog.Builder(this).setTitle("Conéctate a WiFi").setMessage("Esto se baja solo por WiFi. No uso tus datos móviles.")
             .setPositiveButton("Abrir WiFi") { _, _ -> startActivity(Intent(Settings.ACTION_WIFI_SETTINGS)) }.setNegativeButton("Después", null).show()
     }
 
     private fun instalarVoces() {
+        if (!Modelos.hayWifi(this)) return pedirWifi()
         try { startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
         catch (e: Exception) { Toast.makeText(this, "Busca en Ajustes: Salida de texto a voz", Toast.LENGTH_LONG).show() }
     }
@@ -316,7 +322,8 @@ class MainActivity : Activity() {
     // ---------- vida de la app
     @Deprecated("Volver")
     override fun onBackPressed() { if (encima != null) cerrar() else @Suppress("DEPRECATION") super.onBackPressed() }
-    override fun onStop() { dejarDeOir(); voz.callar(); super.onStop() }
+    override fun onStart() { super.onStart(); aLaVista = true }
+    override fun onStop() { aLaVista = false; dejarDeOir(); voz.callar(); super.onStop() }
     override fun onTrimMemory(n: Int) { super.onTrimMemory(n); if (n >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) oido.soltarMemoria() }
     override fun onDestroy() { main.removeCallbacksAndMessages(null); oido.cerrar(); voz.cerrar(); super.onDestroy() }
 

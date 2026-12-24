@@ -8,6 +8,7 @@ import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 import java.util.concurrent.Executors
 
 /** Una frase: quién la dijo (true = yo), lo que dijo y su traducción. */
@@ -19,13 +20,16 @@ data class Ajustes(val voz: Boolean = true, val lento: Boolean = false, val gira
  * Conversación y ajustes. Regla JAT: hay copia en un archivo que sobrevive si se desinstala la app:
  * Descargas/Traductor JAT/respaldo_traductor.json
  */
-class Datos(private val ctx: Context) {
+class Datos private constructor(private val ctx: Context) {
     var frases: List<Frase> = emptyList(); private set
     var ajustes = Ajustes(); private set
     private val archivo = File(ctx.filesDir, "datos.json")
     private val p = ctx.getSharedPreferences("respaldo", Context.MODE_PRIVATE)
 
-    init { if (archivo.exists()) try { leer(archivo.readText()) } catch (e: Exception) { Log.w(DIARIO, "datos: $e") } }
+    init { if (archivo.exists()) try { leer(archivo.readText()) } catch (e: Exception) {
+        // archivo dañado: se aparta y se empieza otro respaldo, para no pisar el que está sano
+        Log.w(DIARIO, "datos: $e"); archivo.renameTo(File(archivo.path + ".danado")); p.edit().remove("uri").apply()
+    } }
 
     fun agregar(f: Frase) { frases = (frases + f).takeLast(MAXIMO); guardar() }
     fun borrar() { frases = emptyList(); guardar() }
@@ -58,7 +62,7 @@ class Datos(private val ctx: Context) {
         hilo.execute {
             try {
                 val nuevo = File(archivo.path + ".nuevo")
-                nuevo.writeBytes(datos)
+                FileOutputStream(nuevo).use { it.write(datos); it.fd.sync() }
                 if (!nuevo.renameTo(archivo)) Log.w(DIARIO, "no se pudo guardar")
                 respaldar(datos)
             } catch (e: Exception) { Log.w(DIARIO, "guardar: $e") }
@@ -81,9 +85,13 @@ class Datos(private val ctx: Context) {
         p.edit().putString("uri", u.toString()).apply()
     }
 
-    private companion object {
-        const val APP = "Traductor JAT"
-        const val MAXIMO = 500
-        val hilo = Executors.newSingleThreadExecutor()
+    companion object {
+        /** Una sola para toda la app: si la pantalla se vuelve a crear, no se pierde ninguna frase. */
+        private var unica: Datos? = null
+        fun de(ctx: Context) = unica ?: Datos(ctx.applicationContext).also { unica = it }
+
+        private const val APP = "Traductor JAT"
+        private const val MAXIMO = 500
+        private val hilo = Executors.newSingleThreadExecutor()
     }
 }
