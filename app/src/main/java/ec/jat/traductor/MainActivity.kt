@@ -133,7 +133,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun traductor(de: Idioma) = traductores.getOrPut(de.codigo) {
+    private fun traductor(de: Idioma): Translator = traductores.getOrPut(de.codigo) {
         val a = if (de === ES) EN else ES
         Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(de.codigo).setTargetLanguage(a.codigo).build())
     }
@@ -241,7 +241,7 @@ class MainActivity : Activity() {
     private fun LinearLayout.grande(t: String, color: Int = v.gris, letra: Int = v.tinta, al: () -> Unit) =
         v.boton(t, 22f, color, letra, al).also { addView(it, v.medidas(LLENO, JUSTO).apply { topMargin = v.d(12) }); it.minHeight = v.d(70) }
 
-    private fun menu() = abrir("Más opciones") {
+    private fun menu(): Unit = abrir("Más opciones") {
         val a = datos.ajustes
         grande("🔤 Letra: ${listOf("grande", "más grande", "gigante")[a.letra]}") { datos.cambiar(a.copy(letra = (a.letra + 1) % 3)); pintar(); menu() }
         grande(if (a.lento) "🐢 Lee despacio: SÍ" else "🐢 Lee despacio: NO") { datos.cambiar(a.copy(lento = !a.lento)); menu() }
@@ -275,7 +275,7 @@ class MainActivity : Activity() {
     private var pintarModelos: (() -> Unit)? = null
     private val reloj = object : Runnable { override fun run() { pintarModelos?.invoke(); main.postDelayed(this, 500) } }
 
-    private fun guardado() = abrir("Lo guardado en tu celular") {
+    private fun guardado(): Unit = abrir("Lo guardado en tu celular") {
         addView(v.texto("Se baja una sola vez, por WiFi. Después el Traductor funciona sin internet.", 20f, v.suave).apply { setPadding(0, v.d(8), 0, v.d(8)) })
         fun renglon() = v.texto("", 21f).also { it.background = v.caja(v.panel, 14); it.setPadding(v.d(14), v.d(12), v.d(14), v.d(12)); addView(it, v.medidas(LLENO, JUSTO).apply { topMargin = v.d(8) }) }
         val filas = listOf(Triple(Modelos.TRADUCCION, "Traducción español e inglés", "unos 30 MB")) + IDIOMAS.map { Triple(it.codigo, "Entender voz en ${if (it === ES) "español" else "inglés"}", "${it.bytes / 1_000_000} MB") }
