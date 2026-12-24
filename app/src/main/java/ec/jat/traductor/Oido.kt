@@ -33,8 +33,6 @@ class Oido(private val ctx: Context) {
     @Volatile private var turno = 0                      // cada escucha tiene su número: así una vieja nunca pisa a la nueva
     @Volatile private var terminar = false
 
-    fun preparar(i: Idioma) = hilo.execute { try { modelo(i) } catch (e: Exception) { Log.w(DIARIO, "preparar ${i.codigo}: $e") } }
-
     private fun modelo(i: Idioma) = abiertos.getOrPut(i.codigo) {
         val t = SystemClock.elapsedRealtime()
         Model(Modelos.carpeta(ctx, i).path).also { Log.i(DIARIO, "modelo ${i.codigo} abierto en ${SystemClock.elapsedRealtime() - t} ms") }
@@ -62,6 +60,11 @@ class Oido(private val ctx: Context) {
     fun terminar() { terminar = true }
     /** Se calla sin entregar nada. */
     fun cancelar() { turno++; terminar = true }
+    /** Deja abiertos solo estos idiomas: cada uno ocupa bastante memoria. */
+    fun preparar(idiomas: List<Idioma>) = hilo.execute {
+        (abiertos.keys - idiomas.map { it.codigo }.toSet()).forEach { abiertos.remove(it)?.close() }
+        idiomas.forEach { try { modelo(it) } catch (e: Exception) { Log.w(DIARIO, "preparar ${it.codigo}: $e") } }
+    }
     fun soltarMemoria() = hilo.execute { abiertos.values.forEach { it.close() }; abiertos.clear() }
     fun cerrar() { cancelar(); soltarMemoria(); hilo.shutdown() }
 

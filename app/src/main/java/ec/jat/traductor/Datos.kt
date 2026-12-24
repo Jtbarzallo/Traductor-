@@ -11,10 +11,10 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.Executors
 
-/** Una frase: quién la dijo (true = yo), lo que dijo y su traducción. */
-data class Frase(val yo: Boolean, val dicho: String, val traducido: String, val hora: Long)
+/** Una frase: quién la dijo (true = yo), lo que dijo, su traducción y el idioma del invitado. */
+data class Frase(val yo: Boolean, val dicho: String, val traducido: String, val hora: Long, val idioma: String)
 
-data class Ajustes(val voz: Boolean = true, val lento: Boolean = false, val girar: Boolean = true, val letra: Int = 1)
+data class Ajustes(val voz: Boolean = true, val lento: Boolean = false, val girar: Boolean = true, val letra: Int = 1, val invitado: String = "en")
 
 /**
  * Conversación y ajustes. Regla JAT: hay copia en un archivo que sobrevive si se desinstala la app:
@@ -49,15 +49,15 @@ class Datos private constructor(private val ctx: Context) {
         require(o.optString("app") == APP) { "no es un respaldo del Traductor" }
         val l = o.getJSONArray("frases")
         val nuevas = (0 until l.length()).map { l.getJSONObject(it) }
-            .map { Frase(it.getBoolean("yo"), it.getString("dicho"), it.getString("traducido"), it.getLong("hora")) }
+            .map { Frase(it.getBoolean("yo"), it.getString("dicho"), it.getString("traducido"), it.getLong("hora"), it.optString("idioma", "en")) }
         val d = Ajustes()
-        ajustes = Ajustes(o.optBoolean("voz", d.voz), o.optBoolean("lento", d.lento), o.optBoolean("girar", d.girar), o.optInt("letra", d.letra).coerceIn(0, 2))
+        ajustes = Ajustes(o.optBoolean("voz", d.voz), o.optBoolean("lento", d.lento), o.optBoolean("girar", d.girar), o.optInt("letra", d.letra).coerceIn(0, 2), o.optString("invitado", d.invitado))
         frases = nuevas
     }
 
     private fun guardar() {
-        val l = JSONArray(frases.map { JSONObject().put("yo", it.yo).put("dicho", it.dicho).put("traducido", it.traducido).put("hora", it.hora) })
-        val o = JSONObject().put("app", APP).put("voz", ajustes.voz).put("lento", ajustes.lento).put("girar", ajustes.girar).put("letra", ajustes.letra).put("frases", l)
+        val l = JSONArray(frases.map { JSONObject().put("yo", it.yo).put("dicho", it.dicho).put("traducido", it.traducido).put("hora", it.hora).put("idioma", it.idioma) })
+        val o = JSONObject().put("app", APP).put("voz", ajustes.voz).put("lento", ajustes.lento).put("girar", ajustes.girar).put("letra", ajustes.letra).put("invitado", ajustes.invitado).put("frases", l)
         val datos = o.toString(1).toByteArray()
         hilo.execute {
             try {

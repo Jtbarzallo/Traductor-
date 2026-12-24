@@ -34,7 +34,9 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { api: [ 33, 30 ] }          # el Redmi Note 11 salió con Android 11 (30) y llega a Android 13 (33)
+      matrix:
+        include: [ { api: 33, parte: general }, { api: 30, parte: general }, { api: 33, parte: idiomas } ]
+      # el Redmi Note 11 salió con Android 11 (30) y llega a Android 13 (33)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -43,7 +45,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-          sudo apt-get update -qq; sudo apt-get install -y -qq libttspico-utils ffmpeg > /dev/null; pip install -q uiautomator2
+          sudo apt-get update -qq; sudo apt-get install -y -qq libttspico-utils espeak-ng ffmpeg fonts-dejavu-core > /dev/null; pip install -q uiautomator2 pillow
           curl -fsSL -o /tmp/es.zip https://github.com/${{ github.repository }}/releases/download/modelos-voz/vosk-model-small-es-0.42.zip
       - name: Probar en Android simulado
         uses: reactivecircus/android-emulator-runner@v2
@@ -56,13 +58,13 @@ jobs:
           cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: python3 pruebas/probar_app.py ${{ matrix.api }}
+          script: python3 pruebas/probar_app.py ${{ matrix.api }} ${{ matrix.parte }}
       - name: Guardar capturas y registro
         if: always()
         run: |
           mkdir -p capturas; cd capturas; git init -q -b pruebas; git config user.name jat; git config user.email jat@users.noreply.github.com
-          git add -A; git commit -qm "Pruebas ${{ github.run_number }} en API ${{ matrix.api }}: ${{ job.status }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pruebas:traductor-android-pruebas-${{ matrix.api }}
+          git add -A; git commit -qm "Pruebas ${{ github.run_number }} ${{ matrix.parte }} en API ${{ matrix.api }}: ${{ job.status }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pruebas:traductor-android-pruebas-${{ matrix.parte }}-${{ matrix.api }}
   publicar:
     needs: probar
     runs-on: ubuntu-latest
@@ -74,6 +76,6 @@ jobs:
           tag_name: traductor-v1.0.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           name: Traductor JAT v1.0.${{ github.run_number }}
-          body: Traductor de conversación español e inglés que funciona sin internet.
+          body: Traductor de conversación en 10 idiomas, con frases seguras y lector de carteles. Funciona sin internet.
           files: TraductorJAT.apk
           make_latest: false

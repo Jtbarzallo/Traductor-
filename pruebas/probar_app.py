@@ -1,7 +1,7 @@
 """Usa el Traductor como una persona, en un Android simulado (también en modo avión), y guarda capturas."""
 import subprocess as sp, re, time, os, sys, json, unicodedata, atexit
 import xml.etree.ElementTree as ET
-API = int(sys.argv[1]); P = 'ec.jat.traductor'; DESC = '/sdcard/Download/Traductor JAT'
+API = int(sys.argv[1]); PARTE = sys.argv[2]; P = 'ec.jat.traductor'; DESC = '/sdcard/Download/Traductor JAT'
 os.makedirs('capturas', exist_ok=True); R = open('capturas/resultado.txt', 'w'); mal = 0
 
 def adb(*a, t=120): return sp.run(['adb', *a], capture_output=True, timeout=t).stdout.decode('utf8', 'replace')
@@ -62,26 +62,27 @@ def red(wifi, datos, avion=False):
     sh(f'svc wifi {"enable" if wifi else "disable"}; svc data {"enable" if datos else "disable"}'); time.sleep(6)
 def hay_internet(): return ' 0% packet loss' in sh('ping -c 2 -W 3 8.8.8.8') or 'uid=' in sh('nc -w 4 github.com 443 </dev/null && id')
 llano = lambda s: re.sub(r'[^a-z0-9 ]', '', ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn'))
-def escribe(texto, yo=True):
+def escribe(texto, yo=True, escribir='Write', traducir='Translate'):
     """Escribe en un lado y devuelve la traducción que salió."""
     n = len(logs('traducido en'))
-    if not toca('Escribir' if yo else 'Write', baja=0): return ''
-    
+    if not toca('Escribir' if yo else escribir, baja=0): return ''
     for _ in range(3):
         U(className='android.widget.EditText').set_text(texto); time.sleep(.5)
         if halla(texto): break
-    b = halla('Traducir' if yo else 'Translate'); pulsa(b)
+    b = halla('Traducir' if yo else traducir); pulsa(b)
     x = espera(lambda: logs('traducido en')[n:], 25, .5)
     return x[-1].split('=> ')[-1].strip() if x else ''
-def voz(texto, idioma):
+def pon(archivo, nombre):
+    F = f'/data/data/{P}/files/{nombre}'; adb('push', archivo, '/data/local/tmp/x'); sh(f'cp /data/local/tmp/x {F}; chown $(stat -c %u:%g /data/data/{P}) {F}; restorecon {F}')
+PICO = {'es': 'es-ES', 'en': 'en-US', 'fr': 'fr-FR', 'it': 'it-IT', 'de': 'de-DE'}
+def voz(texto, idioma, boton='🎤 Speak'):
     """Crea una voz artificial, la pone como si llegara por el micrófono y toca Hablar."""
-    sp.run(['pico2wave', '-l', {'es': 'es-ES', 'en': 'en-US'}[idioma], '-w', '/tmp/v.wav', texto], check=True)
+    if idioma in PICO: sp.run(['pico2wave', '-l', PICO[idioma], '-w', '/tmp/v.wav', texto], check=True)
+    else: sp.run(['espeak-ng', '-v', {'zh': 'cmn', 'pt': 'pt-br'}.get(idioma, idioma), '-s', '130', '-w', '/tmp/v.wav', texto], check=True)
     sp.run('ffmpeg -v error -y -i /tmp/v.wav -af "adelay=500,apad=pad_dur=3" -ar 16000 -ac 1 -map_metadata -1 -fflags +bitexact -flags:a +bitexact /tmp/v16.wav', shell=True, check=True)
-    F = f'/data/data/{P}/files/voz.wav'; adb('push', '/tmp/v16.wav', '/data/local/tmp/v.wav')
-    sh(f'cp /data/local/tmp/v.wav {F}; chown $(stat -c %u:%g /data/data/{P}) {F}; restorecon {F}')
-    n, m = len(logs('oído ' + idioma)), len(logs('traducido en'))
-    toca('🎤 Hablar' if idioma == 'es' else '🎤 Speak', baja=0)
-    x = espera(lambda: logs('traducido en')[m:], 40, .5)
+    pon('/tmp/v16.wav', 'voz.wav'); n, m = len(logs('oído ' + idioma)), len(logs('traducido en'))
+    toca('🎤 Hablar' if idioma == 'es' else boton, baja=0)
+    espera(lambda: logs('oído ' + idioma)[n:], 40, .5); x = espera(lambda: logs('traducido en')[m:], 8, .5)
     return (logs('oído ' + idioma)[n:] or [': ?'])[-1].split(': ', 2)[-1], x[-1].split('=> ')[-1].strip() if x else ''
 
 for _ in range(40):
@@ -91,6 +92,40 @@ time.sleep(5); pantalla(); print(adb('root')); time.sleep(5); adb('wait-for-devi
 sh('settings put global hide_error_dialogs 1')     # el lanzador del simulador se traba solo; nuestras caídas se buscan aparte
 print('voces del celular simulado:', sh('pm list packages | grep -i tts'))
 adb('install', '-r', 'prueba.apk', t=300); adb('logcat', '-c'); adb('logcat', '-G', '8M')
+
+if PARTE == 'idiomas':       # ---------- los otros ocho idiomas, uno por uno: se bajan por WiFi y se usan en modo avión
+    # idioma, nombre en la lista, botones del invitado (hablar, escribir, traducir), frase, palabra que debe salir en español, «Estoy perdido.»
+    OTROS = [('fr', 'francés', 'Parler', 'Écrire', 'Traduire', 'Le train part demain matin.', ('tren', 'manana'), 'Je suis perdu.'),
+             ('it', 'italiano', 'Parla', 'Scrivi', 'Traduci', 'Il treno parte domani mattina.', ('tren', 'manana'), 'Mi sono perso.'),
+             ('de', 'alemán', 'Sprechen', 'Schreiben', 'Übersetzen', 'Der Zug fährt morgen früh ab.', ('tren', 'manana'), 'Ich habe mich verlaufen.'),
+             ('pt', 'portugués', 'Falar', 'Escrever', 'Traduzir', 'O trem sai amanhã de manhã.', ('tren', 'manana'), 'Estou perdido.'),
+             ('ru', 'ruso', 'Говорить', 'Писать', 'Перевести', 'Поезд отправляется завтра утром.', ('tren', 'manana'), 'Я заблудился.'),
+             ('zh', 'chino', '说话', '写字', '翻译', '火车明天早上出发。', ('tren', 'manana'), '我迷路了。'),
+             ('ja', 'japonés', '話す', '書く', '翻訳', '電車は明日の朝に出発します。', ('tren', 'manana'), '道に迷いました。'),
+             ('ko', 'coreano', '말하기', '쓰기', '번역', '기차는 내일 아침에 출발합니다.', ('tren', 'manana'), '길을 잃었어요.')]
+    red(True, False); abrir(); antes = None
+    for cod, nombre, hablar, escribir, traducir, dicho, claves, perdido in OTROS:
+        nota(f'--- {nombre}'); red(True, False); espera(lambda: halla('☰ Más') or halla('Lo guardado en tu celular'), 10)
+        if halla('Lo guardado en tu celular'): sh('input keyevent 4'); time.sleep(1)
+        toca('Cambiar idioma', baja=0); foto('i_lista'); toca(nombre); time.sleep(3)
+        n = len(logs('MODELOS LISTOS')); toca('Bajar por WiFi'); t = time.time()
+        ok(espera(lambda: len(logs('MODELOS LISTOS')) > n, 300, 2), f'{nombre}: baja por WiFi ({time.time()-t:.0f} s)'); time.sleep(3)
+        if cod == 'fr': foto('i_guardado')
+        toca('Empezar a conversar'); red(False, False, True); cerrar(); abrir()
+        x = escribe('El hospital está cerca de la estación.'); ok(x and x != 'El hospital está cerca de la estación.', f'español → {nombre}: {x}')
+        x = escribe(dicho, False, escribir, traducir); ok(all(c in llano(x) for c in claves), f'{nombre} → español: «{dicho}» → «{x}»')
+        x = escribe('estoy perdido'); ok(x == perdido, f'usa la frase revisada: {x}'); foto('i_' + cod)
+        sh(f'pm grant {P} android.permission.RECORD_AUDIO'); oyo, x = voz(dicho, cod, '🎤 ' + hablar)
+        b = bool(oyo.strip()) and oyo != '?'; ok(b, f'entiende voz: «{dicho}» → oyó «{oyo}» → «{x}»') if cod in PICO else nota(f'{"--" if b else "!!"}  voz robótica (solo orientativo): «{dicho}» → oyó «{oyo}» → «{x}»')
+        viva(); nota('ocupa todo: ' + sh(f'du -sm /data/data/{P} | cut -f1').strip() + ' MB')
+        if cod == 'it':
+            toca('Cambiar idioma', baja=0); toca('Quitar francés', baja=1); foto('i_quitar'); toca('Quitar', baja=0); time.sleep(4)
+            ok('fr-0.22' not in sh(f'ls /data/data/{P}/no_backup') and halla('francés · baja'), 'quitar un idioma libera su espacio'); toca('Volver')
+        if antes: sh(f'rm -rf /data/data/{P}/no_backup/vosk-model-small-{antes}-*')
+        antes = {'zh': 'cn'}.get(cod, cod)
+    toca('📷 Leer', baja=0); ok(halla('todavía no lee letras de coreano'), 'la cámara dice claro que no lee coreano'); foto('i_camara_no'); toca('Volver')
+    m = sh(f'dumpsys meminfo {P}'); nota('memoria: ' + str(int(re.search(r'TOTAL PSS:\s+(\d+)', m).group(1)) // 1024) + ' MB')
+    nota(f'\nIdiomas: {"TODO BIEN" if not mal else str(mal) + " FALLAS"}'); sys.exit(1 if mal else 0)
 
 # ---------- 1. nunca datos móviles
 red(False, True); abrir(); espera(lambda: halla('✅ Leer en alto en inglés'), 25); foto('01_primera_vez')
@@ -141,6 +176,39 @@ time.sleep(1); foto('10_hablado'); viva()
 for yo, l in ((True, ['Soy alérgico al maní.', '¿Me puede ayudar? Estoy perdido.', 'La cuenta, por favor.', '¿A qué hora sale el próximo bus a Quito?', 'Perdí mi pasaporte.', 'Me duele mucho la cabeza desde ayer.']),
               (False, ['Turn left at the corner and walk two blocks.', 'Do you accept credit cards?', 'It costs twenty dollars.', 'Nice to meet you!', 'Please wait here, I will be back in ten minutes.'])):
     for f in l: r = escribe(f, yo); ok(r and r != f, f'   {f} → {r}')
+ok(escribe('la cuenta por favor') == 'The bill, please.', 'una frase conocida usa la traducción revisada')
+
+# frases seguras
+toca('🆘 Frases', baja=0); foto('20_frases'); toca('Médico', baja=0); time.sleep(1); foto('21_medico'); toca('Me duele el pecho.'); time.sleep(1); foto('22_frase')
+ok(halla('My chest hurts.') and 'lee' in logs('voz ')[-1], 'frase segura: sale gigante y la lee'); toca('Close', baja=0); ok(halla('Llame a una ambulancia'), 'al cerrar vuelve a la lista')
+sh('input keyevent 4'); time.sleep(1)
+
+# leer con la cámara
+from PIL import Image, ImageDraw, ImageFont
+L = lambda n: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', n)
+im = Image.new('RGB', (3000, 4000), '#e9e2d0'); d = ImageDraw.Draw(im); y = 250
+for t, n in (('TODAY SPECIALS', 200), ('Grilled chicken with rice', 130), ('$ 12.50', 110), ('Vegetable soup', 130), ('Fried fish with potatoes', 130), ('Chocolate cake', 130)): d.text((250, y), t, font=L(n), fill='#222'); y += 380
+d.multiline_text((250, y + 200), 'Please tell your waiter if you have\nany food allergies before you order\nyour meal. We accept cash only.', font=L(100), fill='#222', spacing=30)
+im.rotate(3, expand=True, fillcolor='#777').save('/tmp/menu.jpg', quality=85); pon('/tmp/menu.jpg', 'foto.jpg')
+toca('📷 Leer', baja=0); foto('23_leer'); toca('Tomar foto'); w = espera(lambda: halla('Dice:'), 40); time.sleep(1); foto('24_menu')
+c = [l.split('cartel: ')[-1] for l in logs('cartel: ')]; j = llano(' '.join(x.split('=> ')[-1] for x in c)); [nota('   ' + x) for x in c]
+ok(w and all(k in j for k in ('pollo', 'arroz', 'sopa', 'pescado', 'alerg', 'efectivo')), 'lee un menú torcido y lo dice en español, en modo avión')
+sh('input swipe 500 1500 500 700 300'); time.sleep(1); foto('25_menu_abajo'); toca('Otra foto'); sh(f'rm /data/data/{P}/files/foto.jpg')
+sh('mkdir -p /sdcard/Pictures'); adb('push', '/tmp/menu.jpg', '/sdcard/Pictures/menu.jpg'); sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(4)
+n = len(logs('cartel: ')); toca('Elegir una foto guardada'); time.sleep(4); foto('26_elegir'); b = halla('menu.jpg')
+if b: U.click((b[0]+b[2])//2, max(b[1] - 150, (b[1]+b[3])//2 if b[3] - b[1] > 200 else b[1] - 150))
+ok(espera(lambda: len(logs('cartel: ')) > n, 30), 'lee una foto elegida de la galería'); foto('27_elegida')
+if halla('Otra foto'): toca('Otra foto')
+toca('Tomar foto'); time.sleep(8); foto('28_camara')          # la cámara de verdad del simulador
+for _ in range(4):
+    x = [n for n in pantalla() if re.search('shutter|done|NEXT|Allow|using the app|confirm', n.get('resource-id', '') + n.get('text', '') + n.get('content-desc', '')) and n.get('clickable') == 'true']
+    if P in ' '.join(n.get('package', '') for n in pantalla()) or not x: break
+    pulsa(list(map(int, re.findall(r'\d+', x[-1].get('bounds'))))); time.sleep(4)
+foto('29_camara'); ok(espera(lambda: halla('No encontré letras') or halla('Dice:'), 25), 'toma una foto con la cámara, vuelve y contesta')
+ok('cartel_' not in sh('ls /sdcard/Pictures'), 'la foto tomada no queda llenando la galería')
+for _ in range(3):
+    if halla('🎤 Hablar'): break
+    sh('input keyevent 4'); time.sleep(1)
 for l in logs('modelo ') + logs('traducido en')[:3]: nota('tiempo: ' + l.split('TRADUCTOR: ')[-1][:80])
 m = sh(f'dumpsys meminfo {P}'); pss = int((re.search(r'TOTAL PSS:\s+(\d+)', m) or re.search(r'TOTAL\s+(\d+)', m)).group(1)) // 1024
 ok(pss < 700, f'memoria con los dos idiomas abiertos: {pss} MB')
@@ -148,7 +216,7 @@ ok(pss < 700, f'memoria con los dos idiomas abiertos: {pss} MB')
 # pantallas
 b = [x for x in pantalla() if x.get('content-desc') and x.get('clickable') == 'true' and x.get('content-desc').startswith('Por favor')]
 if ok(b, 'la traducción se puede tocar'): pulsa(list(map(int, re.findall(r'\d+', b[-1].get('bounds'))))); foto('11_en_grande'); ok(halla('Cerrar') and halla('Repetir'), 'al tocarla sale en toda la pantalla'); toca('Repetir'); toca('Cerrar')
-toca('Girar', baja=0); foto('12_sin_girar'); toca('Girar', baja=0)
+toca('☰ Más', baja=0); toca('Lado de arriba girado'); sh('input keyevent 4'); time.sleep(1); foto('12_sin_girar'); toca('☰ Más', baja=0); toca('Lado de arriba girado'); sh('input keyevent 4'); time.sleep(1)
 toca('☰ Más', baja=0); foto('13_menu'); toca('Letra:'); toca('Letra:'); toca('Lee despacio'); ok(halla('Lee despacio: SÍ'), 'ajustes: cambian')
 toca('Buscar actualización'); ok(espera(lambda: halla('No se pudo buscar'), 20), 'sin internet, buscar actualización avisa y no se cae'); toca('OK')
 for _ in range(3): sh('input swipe 500 1600 500 500 300')
@@ -165,7 +233,7 @@ ok(w and hay_internet() and a == b, f'con datos móviles prendidos no gastó nad
 
 # ---------- 4. respaldo que sobrevive a desinstalar
 r = json.loads(sh(f'cat "{DESC}/respaldo_traductor.json"') or '{}'); n = len(r.get('frases', []))
-ok(n >= 19 and r['lento'] is True, f'respaldo en Descargas: {n} frases y ajustes')
+ok(n >= 21 and r['lento'] is True, f'respaldo en Descargas: {n} frases y ajustes')
 cerrar(); abrir(); ok(halla('Turn left at') or halla('Please wait here'), 'al cerrar y abrir sigue la conversación')
 D = f'/data/data/{P}/files/datos.json'; sh(f'cp {D} /data/local/tmp/d.json'); cerrar(); sh(f'truncate -s 300 {D}'); abrir(); viva()
 ok(halla('🎤 Hablar'), 'con los datos dañados abre igual'); escribe('Hola.'); time.sleep(1); f = sh(f'cat "{DESC}/respaldo_traductor.json"'); ok(f.count('"dicho"') >= n, 'y no pisa el respaldo sano')

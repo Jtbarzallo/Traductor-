@@ -26,9 +26,19 @@ import java.util.zip.ZipInputStream
  */
 object Modelos {
     enum class Paso { FALTA, BAJANDO, GUARDANDO, LISTO }
-    const val TRADUCCION = "traduccion"
+    /** Una cosa que se guarda: el paquete de traducir o el de oír de un idioma. */
+    class Pieza(val idioma: Idioma, val oir: Boolean) {
+        val id = (if (oir) "oir-" else "traducir-") + idioma.codigo
+        val mb = if (oir) (idioma.bytes / 1_000_000).toInt() else MB_TRADUCCION
+    }
+    private const val MB_TRADUCCION = 30
+    // el inglés es la base de ML Kit y viene incluido con cualquier otro
+    private fun traducir(i: Idioma) = listOf(ES, i).filter { it !== EN }.map { Pieza(it, false) }
+    /** Lo que hace falta para conversar en español con alguien que habla "i". */
+    fun piezas(i: Idioma) = traducir(i) + listOf(ES, i).map { Pieza(it, true) }
+
     private const val ORIGEN = "https://github.com/Jtbarzallo/Traductor-/releases/download/modelos-voz/"
-    private const val ESPACIO = 350_000_000L        // lo que ocupa mientras descomprime, con holgura
+    private const val ESPACIO = 450_000_000L        // lo que ocupa mientras descomprime, con holgura
     private const val INTENTOS = 6
 
     @Volatile var pasos: Map<String, Paso> = emptyMap(); private set
@@ -36,10 +46,12 @@ object Modelos {
     @Volatile var trabajando = false; private set
     @Volatile var problema: String? = null; private set
 
-    fun paso(id: String) = pasos[id] ?: Paso.FALTA
-    fun listo(id: String) = paso(id) == Paso.LISTO
-    val completo get() = listo(TRADUCCION) && IDIOMAS.all { listo(it.codigo) }
-    @Synchronized private fun poner(id: String, p: Paso) { pasos = pasos + (id to p) }
+    fun paso(p: Pieza) = pasos[p.id] ?: Paso.FALTA
+    fun oye(i: Idioma) = paso(Pieza(i, true)) == Paso.LISTO
+    fun traduce(i: Idioma) = traducir(i).all { paso(it) == Paso.LISTO }
+    fun completo(i: Idioma) = faltan(i).isEmpty()
+    fun faltan(i: Idioma) = piezas(i).filter { paso(it) != Paso.LISTO }
+    @Synchronized private fun poner(z: Pieza, p: Paso) { pasos = pasos + (z.id to p) }
 
     fun carpeta(ctx: Context, i: Idioma) = File(ctx.noBackupFilesDir, i.archivo)
 
@@ -56,24 +68,30 @@ object Modelos {
     /** Mira qué hay guardado de verdad. "fin" se llama en la pantalla. */
     fun revisar(ctx: Context, fin: () -> Unit) {
         if (trabajando) return fin()
-        IDIOMAS.forEach { poner(it.codigo, if (carpeta(ctx, it).isDirectory) Paso.LISTO else Paso.FALTA) }
-        RemoteModelManager.getInstance().isModelDownloaded(modeloEspanol()).addOnCompleteListener {
-            if (!trabajando) poner(TRADUCCION, if (it.isSuccessful && it.result) Paso.LISTO else Paso.FALTA)
+        IDIOMAS.forEach { poner(Pieza(it, true), if (carpeta(ctx, it).isDirectory) Paso.LISTO else Paso.FALTA) }
+        RemoteModelManager.getInstance().getDownloadedModels(TranslateRemoteModel::class.java).addOnCompleteListener { t ->
+            val hay = if (t.isSuccessful) t.result.map { it.language } else emptyList()
+            if (!trabajando) IDIOMAS.forEach { poner(Pieza(it, false), if (it.codigo in hay) Paso.LISTO else Paso.FALTA) }
             fin()
         }
     }
-    // el inglés es la base de ML Kit; el paquete que se baja es el de español
-    private fun modeloEspanol() = TranslateRemoteModel.Builder(ES.codigo).build()
 
-    fun bajar(c: Context) {
+    /** Quita un idioma para liberar espacio. El español y el inglés de traducir se quedan: los usan todos. */
+    fun quitar(ctx: Context, i: Idioma, fin: () -> Unit) {
+        carpeta(ctx, i).deleteRecursively()
+        if (i === EN) return revisar(ctx, fin)
+        RemoteModelManager.getInstance().deleteDownloadedModel(modelo(i)).addOnCompleteListener { revisar(ctx, fin) }
+    }
+    private fun modelo(i: Idioma) = TranslateRemoteModel.Builder(i.codigo).build()
+
+    fun bajar(c: Context, i: Idioma) {
         val ctx = c.applicationContext
         synchronized(this) { if (trabajando) return; trabajando = true }
         problema = null
         Thread {
             try {
-                if (ctx.noBackupFilesDir.usableSpace < ESPACIO) throw IOException("Falta espacio: libera unos 350 MB en el celular.")
-                if (!listo(TRADUCCION)) bajarTraduccion(ctx)
-                IDIOMAS.filter { !listo(it.codigo) }.forEach { bajarVoz(ctx, it) }
+                if (ctx.noBackupFilesDir.usableSpace < ESPACIO) throw IOException("Falta espacio: libera unos 450 MB en el celular.")
+                faltan(i).forEach { if (it.oir) bajarVoz(ctx, it) else bajarTraduccion(ctx, it) }
                 Log.i(DIARIO, "MODELOS LISTOS")
             } catch (e: Exception) {
                 Log.w(DIARIO, "bajar: $e")
@@ -83,20 +101,21 @@ object Modelos {
         }.start()
     }
 
-    private fun bajarTraduccion(ctx: Context) {
-        poner(TRADUCCION, Paso.BAJANDO)
-        val tarea = RemoteModelManager.getInstance().download(modeloEspanol(), DownloadConditions.Builder().requireWifi().build())
+    private fun bajarTraduccion(ctx: Context, z: Pieza) {
+        poner(z, Paso.BAJANDO)
+        val tarea = RemoteModelManager.getInstance().download(modelo(z.idioma), DownloadConditions.Builder().requireWifi().build())
         val limite = System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(10)
         while (true) try { Tasks.await(tarea, 3, TimeUnit.SECONDS); break }
         catch (e: TimeoutException) {
             if (red(ctx) == null) throw IOException("sin WiFi")
             if (System.currentTimeMillis() > limite) throw IOException("La traducción tarda demasiado en bajar. Prueba con otro WiFi.")
         } catch (e: ExecutionException) { throw IOException("No se pudo bajar la traducción. Prueba otra vez.", e) }
-        poner(TRADUCCION, Paso.LISTO)
+        poner(z, Paso.LISTO)
     }
 
-    private fun bajarVoz(ctx: Context, i: Idioma) {
-        poner(i.codigo, Paso.BAJANDO); porcentaje = 0
+    private fun bajarVoz(ctx: Context, z: Pieza) {
+        val i = z.idioma
+        poner(z, Paso.BAJANDO); porcentaje = 0
         val zip = File(ctx.noBackupFilesDir, i.archivo + ".zip.parte")
         for (intento in 1..INTENTOS) try { traer(ctx, i, zip); break }
         catch (e: IOException) {
@@ -104,10 +123,10 @@ object Modelos {
             if (intento == INTENTOS || red(ctx) == null) throw IOException("La descarga se cortó. Toca Bajar: sigue desde donde quedó.", e)
             Thread.sleep(3000)
         }
-        poner(i.codigo, Paso.GUARDANDO)
+        poner(z, Paso.GUARDANDO)
         if (huella(zip) != i.sha256) { zip.delete(); throw IOException("El archivo llegó dañado. Toca Bajar otra vez.") }
         descomprimir(zip, carpeta(ctx, i)); zip.delete()
-        poner(i.codigo, Paso.LISTO)
+        poner(z, Paso.LISTO)
     }
 
     private fun traer(ctx: Context, i: Idioma, zip: File) {

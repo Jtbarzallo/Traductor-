@@ -10,7 +10,7 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /** Lee en voz alta con la voz del celular. Solo usa voces guardadas, nunca las que necesitan internet. */
-class Voz(ctx: Context, private val alCambiar: () -> Unit) {
+class Voz(ctx: Context, private val idiomas: List<Idioma>, private val alCambiar: () -> Unit) {
     @Volatile private var elegidas: Map<String, Voice> = emptyMap()
     private val main = Handler(Looper.getMainLooper())
     private val hilo = Executors.newSingleThreadExecutor()
@@ -24,34 +24,41 @@ class Voz(ctx: Context, private val alCambiar: () -> Unit) {
         main.removeCallbacksAndMessages(null)
         if (hilo.isShutdown) return
         hilo.execute {
-            elegidas = IDIOMAS.mapNotNull { i -> guardada(i)?.let { i.codigo to it } }.toMap()
+            elegidas = elegir()
             alCambiar()
-            if (elegidas.size < IDIOMAS.size && intentos > 0 && !hilo.isShutdown) main.postDelayed({ revisar(intentos - 1) }, 2000)
+            if (elegidas.size < idiomas.size && intentos > 0 && !hilo.isShutdown) main.postDelayed({ revisar(intentos - 1) }, 2000)
         }
     }
 
-    private fun guardada(i: Idioma): Voice? = try {
-        tts.voices.orEmpty()
-            .filter { it.locale.idioma() == i.codigo && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }
-            .maxByOrNull { v -> (if (v.locale.pais() in i.paises) 1000 * (i.paises.size - i.paises.indexOf(v.locale.pais())) else 0) + v.quality }
-    } catch (e: Exception) { Log.w(DIARIO, "voces: $e"); null }
+    private fun elegir(): Map<String, Voice> = try {
+        val guardadas = tts.voices.orEmpty().filter { !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }
+        idiomas.mapNotNull { i ->
+            guardadas.filter { it.locale.idioma() == Locale(i.codigo).idioma() }.maxByOrNull { v -> preferencia(i, v) }?.let { i.codigo to it }
+        }.toMap()
+    } catch (e: Exception) { Log.w(DIARIO, "voces: $e"); emptyMap() }
+
+    private fun preferencia(i: Idioma, v: Voice): Int {
+        val lugar = i.paises.indexOf(v.locale.pais())
+        return (if (lugar >= 0) 1000 * (i.paises.size - lugar) else 0) + v.quality
+    }
 
     fun hay(i: Idioma) = i.codigo in elegidas
 
-    /** false si no hay voz guardada para ese idioma. */
-    fun decir(texto: String, i: Idioma, lento: Boolean): Boolean {
+    /** Lee uno o varios textos seguidos. false si no hay voz guardada para ese idioma. */
+    fun decir(textos: List<String>, i: Idioma, lento: Boolean): Boolean {
         val v = elegidas[i.codigo] ?: return false
         tts.voice = v
         tts.setSpeechRate(if (lento) 0.7f else 0.95f)
-        val r = tts.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "t")
-        Log.i(DIARIO, "voz ${v.name}: ${if (r == TextToSpeech.SUCCESS) "lee" else "falla"}")
-        return r == TextToSpeech.SUCCESS
+        val r = textos.mapIndexed { n, t -> tts.speak(t, if (n == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, "t$n") }
+        val bien = r.all { it == TextToSpeech.SUCCESS }
+        Log.i(DIARIO, "voz ${v.name}: ${if (bien) "lee" else "falla"}")
+        return bien
     }
 
     fun callar() { tts.stop() }
     fun cerrar() { hilo.shutdownNow(); main.removeCallbacksAndMessages(null); tts.shutdown() }
 
-    // algunos motores usan códigos de tres letras (spa, USA)
-    private fun Locale.idioma() = if (language == "spa") "es" else if (language == "eng") "en" else language
-    private fun Locale.pais() = when (country) { "USA" -> "US"; "MEX" -> "MX"; "ESP" -> "ES"; "GBR" -> "GB"; else -> country }
+    // cada motor escribe el idioma a su manera (es, spa, cmn…): se compara siempre con tres letras
+    private fun Locale.idioma() = try { isO3Language.let { if (it == "cmn") "zho" else it } } catch (e: Exception) { language }
+    private fun Locale.pais() = when (country) { "USA" -> "US"; "MEX" -> "MX"; "ESP" -> "ES"; "GBR" -> "GB"; "BRA" -> "BR"; "CHN" -> "CN"; else -> country }
 }

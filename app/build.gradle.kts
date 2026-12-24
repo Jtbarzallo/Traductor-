@@ -57,6 +57,7 @@ android {
 
 dependencies {
     implementation("com.google.mlkit:translate:17.0.3")                 // traduce en el celular
+    implementation("com.google.mlkit:text-recognition:16.0.1")          // lee letras de una foto, en el celular
     implementation("com.alphacephei:vosk-android:0.3.47@aar")           // oye en el celular (libre, Apache 2.0)
     implementation("net.java.dev.jna:jna:5.13.0@aar")                   // lo necesita Vosk
     testImplementation("junit:junit:4.13.2")
