@@ -301,7 +301,7 @@ class MainActivity : Activity() {
             seguir.text = if (c) "✅ Empezar a conversar" else "✏️ Usar ya, escribiendo"
             if (c && !eraCompleto) v.pintar(seguir, VERDE).also { seguir.setTextColor(BLANCO); eraCompleto = true; calentar() }
         }
-        main.post(reloj)
+        main.post(reloj); voz.revisar()
     }
     private fun faltan() = (if (Modelos.listo(Modelos.TRADUCCION)) 0 else 30) + IDIOMAS.filter { !Modelos.listo(it.codigo) }.sumOf { it.bytes / 1_000_000 }
 

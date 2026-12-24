@@ -93,7 +93,7 @@ print('voces del celular simulado:', sh('pm list packages | grep -i tts'))
 adb('install', '-r', 'prueba.apk', t=300); adb('logcat', '-c'); adb('logcat', '-G', '8M')
 
 # ---------- 1. nunca datos móviles
-red(False, True); abrir(); foto('01_primera_vez')
+red(False, True); abrir(); espera(lambda: halla('✅ Leer en alto en inglés'), 25); foto('01_primera_vez')
 ok(halla('Lo guardado en tu celular') and halla('Bajar por WiFi (110 MB)'), 'la primera vez enseña qué falta y cuánto pesa')
 toca('Bajar por WiFi'); foto('02_sin_wifi')
 ok(halla('Conéctate a WiFi'), f'solo con datos móviles (internet por datos: {hay_internet()}) no baja nada y pide WiFi')
@@ -108,7 +108,7 @@ sp.run('head -c 20000000 /tmp/es.zip > /tmp/es.parte', shell=True); adb('push', 
 sh(f'cp /data/local/tmp/es.parte {C}.zip.parte; chown $(stat -c %u:%g /data/data/{P}) {C}.zip.parte; chmod 600 {C}.zip.parte; restorecon {C}.zip.parte')
 toca('Bajar por WiFi'); t = time.time()
 ok(espera(lambda: logs('MODELOS LISTOS'), 300, 2), f'baja todo por WiFi ({time.time()-t:.0f} s)')
-ok(logs('sigue desde 20000000'), 'una descarga cortada sigue desde donde quedó'); time.sleep(2); foto('05_guardado')
+ok(logs('sigue desde 20000000'), 'una descarga cortada sigue desde donde quedó'); ok(espera(lambda: halla('✅ Leer en alto en inglés'), 25), 'encuentra la voz en inglés que ya trae el celular'); foto('05_guardado')
 nota('ocupa guardado: ' + sh(f'du -sm /data/data/{P} | cut -f1').strip() + ' MB'); toca('Empezar a conversar')
 
 # ---------- 3. MODO AVIÓN: todo lo de aquí abajo va sin internet
